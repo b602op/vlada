@@ -1,7 +1,7 @@
 // src/sections/hero.js
 // Hero-секция — первый экран лендинга
 
-import { escapeHtml, formatPrice } from '../generator/utils.js';
+import { escapeHtml, formatPrice, formatArea } from '../generator/utils.js';
 
 export function renderHero(config, sectionConfig) {
   const { property, agent, images } = config;
@@ -11,10 +11,10 @@ export function renderHero(config, sectionConfig) {
   const hasArea = property.area !== null && property.area !== undefined;
   const hasRooms = property.rooms !== null && property.rooms !== undefined;
 
-  // Определяем ключевые характеристики
+  // Цена и площадь в конфиге — минимальные значения, поэтому помечаем их «от».
   const quickStats = [];
   if (hasRooms) quickStats.push(`${property.rooms}-комн.`);
-  if (hasArea) quickStats.push(`${property.area} м²`);
+  if (hasArea) quickStats.push(formatArea(property.area, true));
   if (property.floor && property.totalFloors) {
     quickStats.push(`${property.floor}/${property.totalFloors} эт.`);
   }
@@ -28,7 +28,7 @@ export function renderHero(config, sectionConfig) {
     <div class="container">
       <span class="hero-badge">${escapeHtml(property.badge)}</span>
       <h1>${escapeHtml(property.title)}</h1>
-      ${hasPrice ? `<div class="hero-price">${formatPrice(property.price, property.currency)}</div>` : ''}
+      ${hasPrice ? `<div class="hero-price">${escapeHtml(formatPrice(property.price, property.currency, true))}</div>` : ''}
       ${quickStats.length > 0 ? `
       <div class="hero-stats">
         ${quickStats.map(s => `<span>${escapeHtml(s)}</span>`).join('')}

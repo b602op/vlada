@@ -24,6 +24,7 @@ import { renderGallery } from '../sections/gallery.js';
 import { renderComplex } from '../sections/complex.js';
 import { renderLocation } from '../sections/location.js';
 import { renderAgent } from '../sections/agent.js';
+import { createLegalPages } from '../content/legal.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -215,13 +216,22 @@ export function buildLanding(options = {}) {
   }
 
   // ===== CSS =====
+  // Стили легальных страниц подключаются к базовой теме (без стилей секций).
+  const themeCss = `src/styles/themes/${theme}.css`;
   const cssFiles = options.cssFiles || [
     DEFAULT_CSS_FILES[0],
-    `src/styles/themes/${theme}.css`,
+    themeCss,
     ...DEFAULT_CSS_FILES.slice(1),
   ];
   const allCss = collectAssets(cssFiles, root, 'CSS');
   const minifiedCss = minifyCss(allCss);
+
+  const legalCssFiles = options.cssFiles || [
+    DEFAULT_CSS_FILES[0],
+    themeCss,
+    'src/styles/legal.css',
+  ];
+  const minifiedLegalCss = minifyCss(collectAssets(legalCssFiles, root, 'CSS'));
 
   // ===== JS =====
   // Минификация JavaScript не выполняется: исходный код встраивается как есть.
@@ -256,6 +266,13 @@ export function buildLanding(options = {}) {
     ? '<link rel="icon" href="favicon.ico" type="image/x-icon">'
     : '';
 
+  // Фоновое изображение hero задаётся через CSS background-image, поэтому браузер
+  // начинает его грузить только после разбора CSS. Preload в <head> запускает загрузку сразу.
+  const heroImage = (propertyConfig.images?.property || [])[0];
+  const heroPreload = heroImage?.file
+    ? `<link rel="preload" as="image" href="images/${escapeHtml(heroImage.file)}">`
+    : '';
+
   const jsonLd = generateAllJsonLd(mergedConfig);
 
   const logoText = escapeHtml(propertyConfig.property.title.split(' ').slice(-2).join(' '));
@@ -288,6 +305,7 @@ export function buildLanding(options = {}) {
   output = output.replace(/{{OG_IMAGE}}/g, escapeHtml(ogImageFull));
   output = output.replace(/{{ROBOTS}}/g, escapeHtml(robots));
   output = output.replace(/{{FAVICON}}/g, faviconLink);
+  output = output.replace(/{{HERO_PRELOAD}}/g, heroPreload);
   output = output.replace(/{{CSS}}/g, minifiedCss);
   output = output.replace(/{{SCRIPT}}/g, allJs);
   output = output.replace(/{{SECTIONS}}/g, sectionsHtml);
@@ -321,6 +339,27 @@ ym(${parseInt(analytics.counterId, 10)}, "init", {clickmap:true, trackLinks:true
   const outFile = join(outDir, 'index.html');
   writeFileSyncSafe(outFile, output);
 
+  // ===== Легальные страницы (политика, согласие) =====
+  const legalTemplate = readFileSync(resolve(__dirname, '..', 'templates', 'legal.html'), 'utf-8');
+  const legalPages = {};
+  for (const [fileName, page] of Object.entries(createLegalPages(mergedConfig))) {
+    let pageHtml = legalTemplate
+      .replace(/{{THEME}}/g, theme)
+      .replace(/{{TITLE}}/g, escapeHtml(page.title))
+      .replace(/{{DESCRIPTION}}/g, escapeHtml(page.description))
+      .replace(/{{UPDATED_AT}}/g, escapeHtml(page.updatedAt))
+      .replace(/{{CONTENT}}/g, page.content)
+      .replace(/{{LOGO_TEXT}}/g, logoText)
+      .replace(/{{FOOTER_TEXT}}/g, escapeHtml(footerText))
+      .replace(/{{FAVICON}}/g, faviconLink)
+      .replace(/{{CSS}}/g, minifiedLegalCss)
+      .replace(/{{YEAR}}/g, String(new Date().getFullYear()));
+
+    const pagePath = join(outDir, fileName);
+    writeFileSyncSafe(pagePath, pageHtml);
+    legalPages[fileName] = pagePath;
+  }
+
   const robotsTxt = `User-agent: *\nAllow: /\n${canonicalUrl ? `Sitemap: ${canonicalUrl}/sitemap.xml\n` : ''}`;
   writeFileSyncSafe(join(outDir, 'robots.txt'), robotsTxt);
 
@@ -332,7 +371,7 @@ ym(${parseInt(analytics.counterId, 10)}, "init", {clickmap:true, trackLinks:true
   const manifest = generatePhotoManifest(propertyConfig, resolve(root, 'public/images'));
   writeFileSyncSafe(join(outDir, 'PHOTO-MANIFEST.md'), manifest);
 
-  return { outFile, html: output };
+  return { outFile, html: output, legalPages };
 }
 
 // ===== CLI =====
@@ -353,10 +392,13 @@ if (isMainModule) {
   const outDir = args.out ? resolve(args.out) : resolve('dist');
 
   try {
-    const { outFile, html } = buildLanding({ configDir, outDir });
+    const { outFile, html, legalPages } = buildLanding({ configDir, outDir });
     const relOut = relative(process.cwd(), outFile) || outFile;
     console.log(`✅  ${relOut} создан (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
     console.log(`✅  ${relative(process.cwd(), join(outDir, 'PHOTO-MANIFEST.md'))} создан`);
+    for (const pagePath of Object.values(legalPages || {})) {
+      console.log(`✅  ${relative(process.cwd(), pagePath)} создан`);
+    }
     if (existsSync(join(outDir, 'sitemap.xml'))) {
       console.log(`✅  ${relative(process.cwd(), join(outDir, 'sitemap.xml'))} создан`);
     }

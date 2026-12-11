@@ -155,6 +155,37 @@
   cursor: not-allowed;
 }
 
+/* Согласие на обработку персональных данных */
+.consent-group .contact-method-option {
+  align-items: flex-start;
+  line-height: 1.5;
+  font-size: 14px;
+}
+
+.consent-group .contact-method-option input {
+  margin-top: 2px;
+}
+
+.consent-group .contact-method-option a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+.consent-group .contact-method-option a:hover,
+.consent-group .contact-method-option a:focus-visible {
+  color: var(--accent-dark);
+}
+
+.consent-group .agent-form-intro {
+  margin: 8px 0 0;
+  font-size: 13px;
+}
+
+.consent-group .agent-form-intro a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
 @media (max-width: 768px) {
   .agent-card {
     padding: 32px 24px;

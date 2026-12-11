@@ -1,14 +1,13 @@
 
 {
-  "theme": "minimal",
+  "theme": "dark",
   "sections": [
     { "id": "hero", "enabled": true },
     { "id": "property", "enabled": true },
     { "id": "gallery", "enabled": true },
     { "id": "complex", "enabled": true },
     { "id": "location", "enabled": true },
-    { "id": "agent", "enabled": true },
-    { "id": "contacts", "enabled": true }
+    { "id": "agent", "enabled": true }
   ],
   "gallery": {
     "layout": "grid",
@@ -29,21 +28,20 @@
     }
   },
   "crm": {
-    "enabled": false,
-    "provider": null,
-    "endpoint": null
+    "enabled": true,
+    "provider": "custom",
+    "endpoint": "https://api.krasnodarnedvizhimost.ru/api/v1/leads"
   },
   "seo": {
-    "title": "Квартиры в ЖК «Форма» в Краснодаре — от 2,9 млн ₽, ипотека от 2,5%",
-    "description": "ЖК «Форма» — первый ЖК в Краснодаре с элементами бизнес-класса: низкоэтажная застройка, парк 20 га, своя инфраструктура, квартиры с ремонтом в подарок. Застройщик ГК «НВМ», покупка по 214-ФЗ через эскроу-счёт.",
+    "title": "Квартиры в ЖК «Форма», Краснодар — от 2,9 млн ₽, ипотека от 2,5%",
+    "description": "ЖК «Форма» в Краснодаре: квартиры от 2,9 млн ₽, разноэтажные корпуса 3–19 этажей, парк 6 га, школы, детские сады, поликлиника. Ипотека от 2,5%, ремонт в подарок.",
     "keywords": [
       "ЖК Форма Краснодар",
       "квартиры в Краснодаре от застройщика",
-      "недвижимость бизнес-класса Краснодар",
       "купить квартиру ЖК Форма"
     ],
-    "canonicalUrl": null,
-    "ogImage": "images/property/main.webp",
+    "canonicalUrl": "https://krasnodarnedvizhimost.ru/",
+    "ogImage": "https://krasnodarnedvizhimost.ru/images/property/main.webp",
     "robots": "index, follow"
   }
 }

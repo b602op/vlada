@@ -118,8 +118,20 @@
       var nameEl = form.querySelector('[name="name"]');
       var phoneEl = form.querySelector('[name="phone"]');
       var commentEl = form.querySelector('[name="comment"]');
+      var consentEl = form.querySelector('[name="consent"]');
       var errName = form.querySelector('[data-error="name"]');
       var errPhone = form.querySelector('[data-error="phone"]');
+      var errConsent = form.querySelector('[data-error="consent"]');
+
+      // Кнопка отправки активна только при отмеченном согласии на обработку ПДн.
+      if (consentEl && submitBtn) {
+        var syncSubmitState = function () {
+          submitBtn.disabled = !consentEl.checked;
+          if (consentEl.checked && errConsent) errConsent.textContent = '';
+        };
+        consentEl.addEventListener('change', syncSubmitState);
+        syncSubmitState();
+      }
 
       // Track form start
       trackFormEvent('form_start');
@@ -134,6 +146,7 @@
         // Сброс ошибок
         if (errName) errName.textContent = '';
         if (errPhone) errPhone.textContent = '';
+        if (errConsent) errConsent.textContent = '';
         if (nameEl) nameEl.style.borderColor = '';
         if (phoneEl) phoneEl.style.borderColor = '';
 
@@ -153,6 +166,11 @@
           hasErrors = true;
         }
 
+        if (consentEl && !consentEl.checked) {
+          if (errConsent) errConsent.textContent = 'Отметьте согласие на обработку персональных данных';
+          hasErrors = true;
+        }
+
         if (hasErrors) return;
 
         // Способы связи (чекбоксы, можно несколько)
@@ -160,15 +178,14 @@
 
         // Отправка
         var data = {
+          landing_id: 'krasnodarnedvizhimost',
           name: name,
           phone: phone,
+          contact_methods: Array.prototype.map.call(methodEls, function (el) {
+            return el.value;
+          }),
           comment: commentEl ? commentEl.value.trim() : ''
         };
-        if (methodEls.length > 0) {
-          data.contactMethods = Array.prototype.map.call(methodEls, function (el) {
-            return el.value;
-          });
-        }
 
         if (!endpoint) {
           if (statusEl) {
@@ -193,7 +210,7 @@
           .then(function (res) {
             if (res.ok) {
               if (statusEl) {
-                statusEl.textContent = '✅ Заявка отправлена! Мы свяжемся с вами в ближайшее время.';
+                statusEl.textContent = 'Заявка отправлена! Мы свяжемся с вами в ближайшее время.';
                 statusEl.className = 'form-status form-status--success';
               }
               form.reset();
@@ -210,7 +227,11 @@
             console.error('CRM submit error:', err);
           })
           .finally(function () {
-            submitBtn.disabled = false;
+            if (consentEl && !consentEl.checked) {
+              submitBtn.disabled = true;
+            } else {
+              submitBtn.disabled = false;
+            }
             submitBtn.textContent = 'Отправить заявку';
           });
       });

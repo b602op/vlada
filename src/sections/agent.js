@@ -14,7 +14,7 @@ export function renderAgent(config) {
     <h2 class="section-title">Оставьте заявку</h2>
     <div class="agent-card">
       <p class="agent-form-intro">
-        Оставьте свои контакты — ${escapeHtml(agent.name)} свяжется с вами удобным способом и ответит на вопросы.
+        Оставьте свои контакты и мы свяжемся с вами удобным способом и ответим на вопросы.
       </p>
       <form class="lead-form agent-form" id="agent-form" novalidate>
         <div class="form-group">
@@ -43,7 +43,7 @@ export function renderAgent(config) {
               <span>WhatsApp</span>
             </label>
             <label class="contact-method-option">
-              <input type="checkbox" name="contactMethods" value="phone">
+              <input type="checkbox" name="contactMethods" value="phone_call">
               <span>Звонок на телефон</span>
             </label>
           </div>
@@ -52,7 +52,15 @@ export function renderAgent(config) {
           <label for="agent-comment">Комментарий (необязательно)</label>
           <textarea id="agent-comment" name="comment" rows="3" placeholder="Удобное время для связи или короткое сообщение для риэлтора"></textarea>
         </div>
-        <button type="submit" class="btn btn-primary btn-full">Отправить заявку</button>
+        <div class="form-group consent-group">
+          <label class="contact-method-option">
+            <input type="checkbox" id="agent-consent" name="consent" required>
+            <span>Я даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
+          </label>
+          <span class="error-msg" data-error="consent"></span>
+          <p class="agent-form-intro">Подробнее: <a href="privacy.html" target="_blank" rel="noopener">политика конфиденциальности</a></p>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" disabled>Отправить заявку</button>
         <div class="form-status" aria-live="polite"></div>
       </form>
     </div>

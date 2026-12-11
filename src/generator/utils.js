@@ -26,20 +26,26 @@ export function escapeHtml(str) {
 
 /**
  * Форматирование цены
+ * @param {number} price
+ * @param {string} [currency]
+ * @param {boolean} [isFrom] — значение является минимальным («от …»)
  */
-export function formatPrice(price, currency = 'RUB') {
+export function formatPrice(price, currency = 'RUB', isFrom = false) {
   if (price === null || price === undefined) return '';
   const symbols = { RUB: '₽', USD: '$', EUR: '€' };
   const sym = symbols[currency] || '';
-  return price.toLocaleString('ru-RU') + ' ' + sym;
+  return (isFrom ? 'от ' : '') + price.toLocaleString('ru-RU') + ' ' + sym;
 }
 
 /**
  * Форматирование площади
+ * @param {number} area
+ * @param {boolean} [isFrom] — значение является минимальным («от …»)
  */
-export function formatArea(area) {
+export function formatArea(area, isFrom = false) {
   if (area === null || area === undefined) return '';
-  return `${area} м²`;
+  const value = typeof area === 'number' ? area.toLocaleString('ru-RU') : area;
+  return `${isFrom ? 'от ' : ''}${value} м²`;
 }
 
 /**

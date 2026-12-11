@@ -13,12 +13,12 @@ export function renderProperty(config) {
   const hasFeatures = property.features && property.features.length > 0;
   const hasChars = property.characteristics && Object.keys(property.characteristics).length > 0;
 
-  // Определяем какие характеристики показывать
+  // Цена и площадь в конфиге — минимальные значения, поэтому помечаем их «от».
   const charItems = [];
   if (hasRooms) charItems.push({ label: 'Комнат', value: String(property.rooms) });
-  if (hasArea) charItems.push({ label: 'Площадь', value: `${property.area} м²` });
+  if (hasArea) charItems.push({ label: 'Площадь', value: formatArea(property.area, true) });
   if (hasFloor && hasTotalFloors) charItems.push({ label: 'Этаж', value: `${property.floor} из ${property.totalFloors}` });
-  if (property.type === 'apartment' && hasPrice) charItems.push({ label: 'Цена', value: formatPrice(property.price, property.currency) });
+  if (property.type === 'apartment' && hasPrice) charItems.push({ label: 'Цена', value: formatPrice(property.price, property.currency, true) });
 
   // Дополнительные характеристики из конфигурации
   if (hasChars) {
