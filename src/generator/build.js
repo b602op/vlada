@@ -179,6 +179,10 @@ export function buildLanding(options = {}) {
   const outDir = options.outDir || resolve('dist');
   const jsFiles = options.jsFiles || DEFAULT_JS_FILES;
 
+  const siteDir = options.siteDir || outDir;        // корень сайта (для общих файлов)
+  const writeShared = options.writeShared !== false; // false = не писать общие файлы
+  const legacySingle = !options.siteDir;             // старый режим: одна страница
+
   const propertyConfig = readJson(join(configDir, 'property.json'));
   const landingConfig = readJson(join(configDir, 'landing.json'));
 
@@ -193,6 +197,8 @@ export function buildLanding(options = {}) {
     complex: propertyConfig.complex || null,
     images: propertyConfig.images || {},
     landing: landingConfig,
+    pageUrl: options.canonicalUrl || seo.canonicalUrl || '',
+    site: options.site || null, 
   };
 
   // ===== Секции =====
@@ -214,6 +220,12 @@ export function buildLanding(options = {}) {
     if (!SECTION_LABELS[id]) continue;
     navLinks += `<li><a href="#${id}">${escapeHtml(SECTION_LABELS[id])}</a></li>\n`;
   }
+  if (options.site) {
+    navLinks = '<li><a href="/#objects">Все объекты</a></li>\n' + navLinks;
+  }
+  const breadcrumbs = options.site
+    ? `<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a> <span aria-hidden="true">›</span> <span>${escapeHtml(propertyConfig.property.title)}</span></nav>`
+    : '';
 
   // ===== CSS =====
   // Стили легальных страниц подключаются к базовой теме (без стилей секций).
@@ -253,7 +265,7 @@ export function buildLanding(options = {}) {
   const title = seo.title || propertyConfig.property.title;
   const description = seo.description || propertyConfig.property.description || '';
   const keywords = seo.keywords ? seo.keywords.join(', ') : '';
-  const canonicalUrl = seo.canonicalUrl || '';
+  const canonicalUrl = options.canonicalUrl || seo.canonicalUrl || '';
   const ogImage = seo.ogImage || '';
   const robots = seo.robots || 'index, follow';
 
@@ -263,19 +275,19 @@ export function buildLanding(options = {}) {
 
   const faviconPath = resolve(root, 'public/favicon.ico');
   const faviconLink = existsSync(faviconPath)
-    ? '<link rel="icon" href="favicon.ico" type="image/x-icon">'
+    ? '<link rel="icon" href="/favicon.ico" type="image/x-icon">'
     : '';
 
   // Фоновое изображение hero задаётся через CSS background-image, поэтому браузер
   // начинает его грузить только после разбора CSS. Preload в <head> запускает загрузку сразу.
   const heroImage = (propertyConfig.images?.property || [])[0];
   const heroPreload = heroImage?.file
-    ? `<link rel="preload" as="image" href="images/${escapeHtml(heroImage.file)}">`
+    ? `<link rel="preload" as="image" href="/images/${escapeHtml(heroImage.file)}">`
     : '';
 
   const jsonLd = generateAllJsonLd(mergedConfig);
 
-  const logoText = escapeHtml(propertyConfig.property.title.split(' ').slice(-2).join(' '));
+  const logoText = escapeHtml(options.siteName || propertyConfig.property.title.split(' ').slice(-2).join(' '));
   const footerText = `${propertyConfig.agent.name}${propertyConfig.complex?.name ? ', ' + propertyConfig.complex.name : ''}`;
 
   // ===== Шаблон =====
@@ -289,6 +301,7 @@ export function buildLanding(options = {}) {
   output = output.replace(/{{CANONICAL_URL}}/g, escapeHtml(canonicalUrl));
   output = output.replace(/{{OG_TITLE}}/g, escapeHtml(title));
   output = output.replace(/{{OG_DESCRIPTION}}/g, escapeHtml(description));
+  output = output.replace(/{{BREADCRUMBS}}/g, () => breadcrumbs);
 
   let ogImageFull = '';
   if (ogImage) {
@@ -317,59 +330,56 @@ export function buildLanding(options = {}) {
   output = output.replace('</body>', jsonLd + '\n</body>');
 
   // ===== Яндекс Метрика =====
-  let analyticsScript = '';
-  if (analytics.enabled && analytics.counterId) {
-    analyticsScript = `<script type="text/javascript">
-(function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
-m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
-(window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
-ym(${parseInt(analytics.counterId, 10)}, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});
-<\/script>`;
-  }
-  output = output.replace('{{ANALYTICS_SCRIPT}}', analyticsScript);
+  const analyticsScript = analytics.enabled && analytics.counterId
+    ? metrikaScript(analytics.counterId)
+    : '';
+  output = output.replace('{{ANALYTICS_SCRIPT}}', () => analyticsScript);
 
   // ===== Запись результата =====
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });
 
-  const publicSrc = resolve(root, 'public');
-  if (existsSync(publicSrc)) {
-    copyRecursive(publicSrc, outDir);
-  }
-
   const outFile = join(outDir, 'index.html');
   writeFileSyncSafe(outFile, output);
 
-  // ===== Легальные страницы (политика, согласие) =====
-  const legalTemplate = readFileSync(resolve(__dirname, '..', 'templates', 'legal.html'), 'utf-8');
   const legalPages = {};
-  for (const [fileName, page] of Object.entries(createLegalPages(mergedConfig))) {
-    let pageHtml = legalTemplate
-      .replace(/{{THEME}}/g, theme)
-      .replace(/{{TITLE}}/g, escapeHtml(page.title))
-      .replace(/{{DESCRIPTION}}/g, escapeHtml(page.description))
-      .replace(/{{UPDATED_AT}}/g, escapeHtml(page.updatedAt))
-      .replace(/{{CONTENT}}/g, page.content)
-      .replace(/{{LOGO_TEXT}}/g, logoText)
-      .replace(/{{FOOTER_TEXT}}/g, escapeHtml(footerText))
-      .replace(/{{FAVICON}}/g, faviconLink)
-      .replace(/{{CSS}}/g, minifiedLegalCss)
-      .replace(/{{YEAR}}/g, String(new Date().getFullYear()));
+  if (writeShared) {
+    const publicSrc = resolve(root, 'public');
+    if (existsSync(publicSrc)) copyRecursive(publicSrc, siteDir);
 
-    const pagePath = join(outDir, fileName);
-    writeFileSyncSafe(pagePath, pageHtml);
-    legalPages[fileName] = pagePath;
+    // Легальные страницы (политика, согласие) — один раз на весь сайт
+    const legalTemplate = readFileSync(resolve(__dirname, '..', 'templates', 'legal.html'), 'utf-8');
+    for (const [fileName, page] of Object.entries(createLegalPages(mergedConfig))) {
+      const pageHtml = legalTemplate
+        .replace(/{{THEME}}/g, theme)
+        .replace(/{{TITLE}}/g, () => escapeHtml(page.title))
+        .replace(/{{DESCRIPTION}}/g, () => escapeHtml(page.description))
+        .replace(/{{UPDATED_AT}}/g, () => escapeHtml(page.updatedAt))
+        .replace(/{{CONTENT}}/g, () => page.content)
+        .replace(/{{LOGO_TEXT}}/g, () => logoText)
+        .replace(/{{FOOTER_TEXT}}/g, () => escapeHtml(footerText))
+        .replace(/{{FAVICON}}/g, () => faviconLink)
+        .replace(/{{CSS}}/g, () => minifiedLegalCss)
+        .replace(/{{YEAR}}/g, String(new Date().getFullYear()));
+
+      const pagePath = join(siteDir, fileName);
+      writeFileSyncSafe(pagePath, pageHtml);
+      legalPages[fileName] = pagePath;
+    }
+
+    // robots.txt и sitemap.xml в старом режиме; в режиме сайта их пишет build-site.js
+    if (legacySingle) {
+      const robotsTxt = `User-agent: *\nAllow: /\n${canonicalUrl ? `Sitemap: ${canonicalUrl}/sitemap.xml\n` : ''}`;
+      writeFileSyncSafe(join(siteDir, 'robots.txt'), robotsTxt);
+
+      if (canonicalUrl) {
+        const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${escapeHtml(canonicalUrl)}</loc>\n    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>`;
+        writeFileSyncSafe(join(siteDir, 'sitemap.xml'), sitemap);
+      }
+    }
+
+    const manifest = generatePhotoManifest(propertyConfig, resolve(root, 'public/images'));
+    writeFileSyncSafe(join(siteDir, 'PHOTO-MANIFEST.md'), manifest);
   }
-
-  const robotsTxt = `User-agent: *\nAllow: /\n${canonicalUrl ? `Sitemap: ${canonicalUrl}/sitemap.xml\n` : ''}`;
-  writeFileSyncSafe(join(outDir, 'robots.txt'), robotsTxt);
-
-  if (canonicalUrl) {
-    const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${escapeHtml(canonicalUrl)}</loc>\n    <lastmod>${new Date().toISOString().split('T')[0]}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>1.0</priority>\n  </url>\n</urlset>`;
-    writeFileSyncSafe(join(outDir, 'sitemap.xml'), sitemap);
-  }
-
-  const manifest = generatePhotoManifest(propertyConfig, resolve(root, 'public/images'));
-  writeFileSyncSafe(join(outDir, 'PHOTO-MANIFEST.md'), manifest);
 
   return { outFile, html: output, legalPages };
 }
@@ -406,4 +416,13 @@ if (isMainModule) {
     console.error('❌  Ошибка сборки:', error.message);
     process.exit(1);
   }
+}
+
+export function metrikaScript(counterId) {
+  return `<script type="text/javascript">
+  (function(m,e,t,r,i,k,a){m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+  m[i].l=1*new Date();k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)})
+  (window,document,"script","https://mc.yandex.ru/metrika/tag.js","ym");
+  ym(${parseInt(counterId, 10)}, "init", {clickmap:true, trackLinks:true, accurateTrackBounce:true, webvisor:true});
+  <\/script>`;
 }

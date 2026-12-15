@@ -55,7 +55,7 @@
           "type": ["integer", "null"],
           "minimum": 0,
           "description": "Общая этажность здания (null если не указано)",
-          "default": 19
+          "default": 9
         },
         "address": {
           "type": "string",

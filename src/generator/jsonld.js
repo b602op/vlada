@@ -6,19 +6,19 @@ import { escapeHtml, formatPrice } from './utils.js';
 /**
  * Генерация JSON-LD для Apartment
  */
-export function generateApartmentJsonLd(property, complex, agent, ogImage) {
+export function generateApartmentJsonLd(property, complex, agent, ogImage, pageUrl = '') {
   const schema = {
     "@context": "https://schema.org",
     "@type": "Apartment",
     "name": property.title,
     "description": property.description || '',
-    "url": '',
+    "url": pageUrl,
     "address": {
       "@type": "PostalAddress",
       "streetAddress": property.address,
       "addressLocality": "Краснодар",
       "addressRegion": "Краснодарский край",
-      "postalCode": "350061",
+      "postalCode": property.postalCode || undefined,
       "addressCountry": "RU"
     },
   };
@@ -167,12 +167,13 @@ export function generateAllJsonLd(config) {
   const { property, complex, agent } = config;
   const ogImage = config.landing?.seo?.ogImage || '';
   const type = property.type;
+  const pageUrl = config.pageUrl || '';
 
   let jsonld = '';
 
   switch (type) {
     case 'apartment':
-      jsonld = generateApartmentJsonLd(property, complex, agent, ogImage);
+      jsonld = generateApartmentJsonLd(property, complex, agent, ogImage, pageUrl);
       break;
     case 'house':
       jsonld = generateHouseJsonLd(property, complex, agent, ogImage);
@@ -185,6 +186,16 @@ export function generateAllJsonLd(config) {
       break;
     default:
       jsonld = generateApartmentJsonLd(property, complex, agent, ogImage);
+  }
+
+  // Режим многостраничного сайта: одно описание агентства + хлебные крошки
+  if (config.site) {
+    jsonld += '\n\n' + generateAgencyJsonLd(config.site);
+    jsonld += '\n\n' + generateBreadcrumbJsonLd([
+      { name: 'Главная', url: `${config.site.baseUrl}/` },
+      { name: property.title, url: pageUrl },
+    ]);
+    return jsonld;
   }
 
   // Добавляем LocalBusiness риэлтора
@@ -214,4 +225,43 @@ export function generateAllJsonLd(config) {
   }, null, 2)}\n<\/script>`;
 
   return jsonld;
+}
+
+export function generateAgencyJsonLd(site) {
+  const { agency, baseUrl } = site;
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "RealEstateAgent",
+    "@id": `${baseUrl}/#agency`,
+    "name": agency.name,
+    "url": `${baseUrl}/`,
+    "telephone": agency.phone,
+    "description": agency.description || undefined,
+    "areaServed": { "@type": "City", "name": "Краснодар" },
+    "sameAs": agency.sameAs?.length ? agency.sameAs : undefined,
+  };
+  if (agency.address) {
+    schema.address = {
+      "@type": "PostalAddress",
+      "streetAddress": agency.address,
+      "addressLocality": "Краснодар",
+      "addressRegion": "Краснодарский край",
+      "addressCountry": "RU"
+    };
+  }
+  return `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n<\/script>`;
+}
+
+export function generateBreadcrumbJsonLd(items) {
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": items.map((item, i) => ({
+      "@type": "ListItem",
+      "position": i + 1,
+      "name": item.name,
+      "item": item.url,
+    })),
+  };
+  return `<script type="application/ld+json">\n${JSON.stringify(schema, null, 2)}\n<\/script>`;
 }

@@ -1,0 +1,5 @@
+.home-hero { padding: 6rem 0 3rem; }
+.home-services { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); list-style: none; padding: 0; }
+.objects-grid { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+.object-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; }
+.breadcrumbs { padding: 5rem 1rem 0; font-size: 0.875rem; }
