@@ -29,6 +29,11 @@ function fillTemplate(template, vars) {
   return template.replace(/{{([A-Z_]+)}}/g, (_, key) => (key in vars ? String(vars[key]) : ''));
 }
 
+function legalLine(site) {
+  const l = site.legal;
+  return `${l.shortName}, ОГРНИП ${l.ogrnip}, ИНН ${l.inn}`;
+}
+
 function buildHome({ site, baseUrl, objects, root, outDir }) {
   const theme = site.theme || 'light';
   const seo = site.seo || {};
@@ -39,6 +44,7 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     DEFAULT_CSS_FILES[0],
     `src/styles/themes/${theme}.css`,
     'src/styles/sections/home.css',
+    'src/styles/sections/agent.css',
   ], root, 'CSS'));
 
   let js = collectAssets(['src/scripts/main.js', 'src/scripts/analytics.js'], root, 'JS');
@@ -80,14 +86,14 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     OG_DESCRIPTION: escapeHtml(seo.description || ''),
     OG_IMAGE: escapeHtml(ogImage),
     ROBOTS: escapeHtml(seo.robots || 'index, follow'),
-    FAVICON: existsSync(resolve(root, 'public/favicon.ico'))
-      ? '<link rel="icon" href="/favicon.ico" type="image/x-icon">' : '',
+    FAVICON: existsSync(resolve(root, 'public/favicon.svg'))
+      ? '<link rel="icon" href="/favicon.svg" type="image/x-icon">' : '',
     CSS: css,
     SCRIPT: js,
     SECTIONS: sections,
     NAV_LINKS: navLinks,
     LOGO_TEXT: escapeHtml(site.agency.name),
-    FOOTER_TEXT: escapeHtml(site.agency.name),
+    FOOTER_TEXT: escapeHtml(legalLine(site)),
     YEAR: new Date().getFullYear(),
     ANALYTICS_SCRIPT: analytics.enabled && analytics.counterId ? metrikaScript(analytics.counterId) : '',
   });
@@ -133,6 +139,7 @@ export function buildSite(options = {}) {
       canonicalUrl: `${baseUrl}${path}`,
       siteName: site.agency.name,
       site: { ...site, baseUrl },
+      footerText: legalLine(site)
     });
 
     const { property, images } = readJson(join(dir, 'property.json'));

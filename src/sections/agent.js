@@ -55,10 +55,9 @@ export function renderAgent(config) {
         <div class="form-group consent-group">
           <label class="contact-method-option">
             <input type="checkbox" id="agent-consent" name="consent" required>
-            <span>Я даю <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
+            <span>Я даю <a href="/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
           </label>
           <span class="error-msg" data-error="consent"></span>
-          <p class="agent-form-intro">Подробнее: <a href="privacy.html" target="_blank" rel="noopener">политика конфиденциальности</a></p>
         </div>
         <button type="submit" class="btn btn-primary btn-full" disabled>Отправить заявку</button>
         <div class="form-status" aria-live="polite"></div>

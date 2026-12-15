@@ -129,7 +129,7 @@
         "canonicalUrl": { "type": ["string", "null"] },
         "ogImage": {
           "type": ["string", "null"],
-          "default": "images/property/main.webp"
+          "default": "/images/property/main.webp"
         },
         "robots": {
           "type": ["string", "null"],

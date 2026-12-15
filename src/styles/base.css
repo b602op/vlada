@@ -213,6 +213,41 @@ section {
   color: var(--text-primary);
 }
 
+.logo-img { display: block; height: 48px; width: auto; }
+.logo-img--dark { display: none; }
+[data-theme="dark"] .logo-img--light { display: none; }
+[data-theme="dark"] .logo-img--dark { display: block; }
+
+
+.home-hero {
+  position: relative;   /* точка отсчёта для абсолютных детей */
+  overflow: hidden;     /* чтобы canvas не вылезал, если он крупнее */
+  padding: 6rem 0;
+}
+
+.home-hero canvas {
+  position: absolute;
+  inset: 0;             /* top/right/bottom/left: 0 */
+  width: 100%;
+  height: 100%;
+  z-index: 0;           /* под контентом */
+}
+
+.home-hero .container {
+  position: relative;
+  z-index: 1;           /* текст поверх canvas */
+}
+
+/* сама подложка под текстом */
+.home-hero__content {
+  background: rgba(255, 255, 255, 0.75);  /* или rgba(0,0,0,.55) для тёмной темы */
+  backdrop-filter: blur(6px);              /* блюр сцены под панелью */
+  -webkit-backdrop-filter: blur(6px);
+  border-radius: 12px;
+  padding: 2rem 2.5rem;
+  display: inline-block;                   /* подложка по ширине текста, а не на весь контейнер */
+}
+
 .nav-links {
   display: flex;
   gap: 32px;

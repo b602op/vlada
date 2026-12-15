@@ -16,6 +16,7 @@
 <meta property="og:locale" content="ru_RU">
 <meta name="robots" content="{{ROBOTS}}">
 {{FAVICON}}
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {{HERO_PRELOAD}}
 <style>{{CSS}}</style>
 </head>
@@ -23,7 +24,10 @@
 <a class="skip-link" href="#main-content">Перейти к основному содержанию</a>
 <header class="site-header" id="site-header">
   <nav class="nav-container" aria-label="Основная навигация">
-    <a class="logo" href="/">{{LOGO_TEXT}}</a>
+    <a class="logo" href="/">
+      <img class="logo-img logo-img--light" src="/logo-on-light.svg" alt="LADA_RIELT — агентство недвижимости в Краснодаре" width="160" height="62">
+      <img class="logo-img logo-img--dark" src="/logo-on-dark.svg" alt="" width="160" height="62" aria-hidden="true">
+    </a>
     <ul class="nav-links" role="list">
       {{NAV_LINKS}}
     </ul>

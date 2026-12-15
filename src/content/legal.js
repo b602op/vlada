@@ -1,24 +1,72 @@
 // src/content/legal.js
 // Тексты легальных страниц: политика конфиденциальности и согласие на обработку ПДн.
-// Оператор данных берётся из конфигурации риэлтора (property.json → agent).
+// Реквизиты оператора берутся из config/site.json → legal (многостраничный режим)
+// или из property.json → agent (старый режим одной страницы).
 
-const UPDATED_AT = '11.12.2026';
+import { escapeHtml } from '../generator/utils.js';
 
-const operatorInfo = (agent) => `
-<ul>
-  <li><strong>Оператор:</strong> ${agent.name}</li>
-  <li><strong>Телефон:</strong> <a href="tel:${agent.phone.replace(/[^+\d]/g, '')}">${agent.phone}</a></li>
-  ${agent.email ? `<li><strong>E-mail:</strong> <a href="mailto:${agent.email}">${agent.email}</a></li>` : ''}
-</ul>`;
+// Меняйте вручную, когда правите тексты документов
+const UPDATED_AT = '16.12.2026';
+
+function getOperator(config) {
+  const site = config.site || null;
+  const legal = site?.legal || {};
+  const agent = config.agent || {};
+  return {
+    name: legal.fullName || agent.name || '',
+    ogrnip: legal.ogrnip || '',
+    inn: legal.inn || '',
+    phone: site?.agency?.phone || agent.phone || '',
+    email: legal.email || agent.email || '',
+  };
+}
+
+function getSiteLabel(config) {
+  const baseUrl = config.site?.baseUrl;
+  if (baseUrl) {
+    try {
+      return new URL(baseUrl).host;
+    } catch {
+      // падаем на запасной вариант ниже
+    }
+  }
+  return config.complex?.name || config.property?.title || 'сайт';
+}
+
+function operatorInfo(op) {
+  const phoneHref = op.phone.replace(/[^+\d]/g, '');
+  const items = [
+    `<li><strong>Оператор:</strong> ${escapeHtml(op.name)}</li>`,
+    op.ogrnip ? `<li><strong>ОГРНИП:</strong> ${escapeHtml(op.ogrnip)}</li>` : '',
+    op.inn ? `<li><strong>ИНН:</strong> ${escapeHtml(op.inn)}</li>` : '',
+    op.phone
+      ? `<li><strong>Телефон:</strong> <a href="tel:${escapeHtml(phoneHref)}">${escapeHtml(op.phone)}</a></li>`
+      : '',
+    op.email
+      ? `<li><strong>E-mail:</strong> <a href="mailto:${escapeHtml(op.email)}">${escapeHtml(op.email)}</a></li>`
+      : '',
+  ].filter(Boolean);
+  return `\n<ul>\n  ${items.join('\n  ')}\n</ul>`;
+}
 
 export function createLegalPages(config) {
-  const agent = config.agent || { name: '', phone: '' };
-  const siteName = config.complex?.name || config.property?.title || 'сайт';
-  const operator = operatorInfo(agent);
+  const op = getOperator(config);
+  const operator = operatorInfo(op);
+  const operatorName = escapeHtml(op.name);
+  const siteName = escapeHtml(getSiteLabel(config));
+
+  const analyticsOn = Boolean(
+    config.site?.analytics?.yandexMetrika?.enabled ||
+    config.landing?.analytics?.yandexMetrika?.enabled
+  );
+
+  const analyticsText = analyticsOn
+    ? `<p>На Сайте используется сервис веб-аналитики «Яндекс.Метрика» (ООО «Яндекс»). Сервис использует файлы cookie и может фиксировать действия посетителей на страницах Сайта (клики, прокрутку, перемещения курсора), а также передавать эти обезличенные данные в «Яндекс» для формирования статистики.</p>`
+    : `<p>Сайт может использовать системы веб-аналитики для анализа посещаемости.</p>`;
 
   const privacyContent = `
 <h2>1. Общие положения</h2>
-<p>Настоящая Политика конфиденциальности описывает, как ${agent.name} (далее — «Оператор») собирает, использует и защищает персональные данные посетителей сайта ${siteName} (далее — «Сайт»).</p>
+<p>Настоящая Политика конфиденциальности описывает, как ${operatorName} (далее — «Оператор») собирает, использует и защищает персональные данные посетителей сайта ${siteName} (далее — «Сайт»).</p>
 <p>Политика разработана в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных» и применяется ко всей информации, которую Оператор может получить о посетителях Сайта.</p>
 <p>Используя Сайт и отправляя заявку через формы на Сайте, вы подтверждаете, что ознакомились с настоящей Политикой.</p>
 
@@ -33,7 +81,7 @@ ${operator}
   <li>предпочтительный способ связи (Telegram, MAX, WhatsApp, звонок);</li>
   <li>текст комментария, если вы его указали.</li>
 </ul>
-<p>Также автоматически могут обрабатываться обезличенные технические данные: IP-адрес, тип браузера и устройства, страницы Сайта, дата и время посещения, данные систем веб-аналитики (при их подключении).</p>
+<p>Также автоматически могут обрабатываться технические данные: IP-адрес, тип браузера и устройства, страницы Сайта, дата и время посещения, данные систем веб-аналитики.</p>
 
 <h2>4. Цели обработки данных</h2>
 <ul>
@@ -66,7 +114,8 @@ ${operator}
 <p>Для реализации своих прав направьте обращение по контактам, указанным в разделе 2.</p>
 
 <h2>10. Файлы cookie и аналитика</h2>
-<p>Сайт может использовать файлы cookie и системы веб-аналитики для анализа посещаемости и улучшения работы. Вы можете отключить cookie в настройках браузера, однако это может повлиять на работу отдельных функций Сайта.</p>
+${analyticsText}
+<p>Вы можете отключить cookie в настройках браузера, однако это может повлиять на работу отдельных функций Сайта.</p>
 
 <h2>11. Изменение Политики</h2>
 <p>Оператор вправе изменять настоящую Политику. Актуальная редакция всегда доступна на этой странице. Дата последнего обновления указана в начале документа.</p>
@@ -100,19 +149,19 @@ ${operator}
 <p>Согласие действует до достижения целей обработки либо до его отзыва. Согласие может быть отозвано в любой момент путём направления письменного обращения Оператору по контактам, указанным в разделе 1.</p>
 
 <h2>6. Подтверждение</h2>
-<p>Отмечая чекбокс «Я даю согласие на обработку персональных данных» и отправляя форму на Сайте, я подтверждаю, что ознакомлен(а) с настоящим согласием и <a href="privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a>, и даю согласие на обработку моих персональных данных на изложенных условиях.</p>
+<p>Отмечая чекбокс «Я даю согласие на обработку персональных данных» и отправляя форму на Сайте, я подтверждаю, что ознакомлен(а) с настоящим согласием и <a href="/privacy.html" target="_blank" rel="noopener">Политикой конфиденциальности</a>, и даю согласие на обработку моих персональных данных на изложенных условиях.</p>
 `;
 
   return {
     'privacy.html': {
       title: 'Политика конфиденциальности',
-      description: `Политика конфиденциальности и обработки персональных данных сайта ${siteName}.`,
+      description: `Политика конфиденциальности и обработки персональных данных сайта ${getSiteLabel(config)}.`,
       updatedAt: UPDATED_AT,
       content: privacyContent,
     },
     'consent.html': {
       title: 'Согласие на обработку персональных данных',
-      description: `Условия согласия на обработку персональных данных сайта ${siteName}.`,
+      description: `Условия согласия на обработку персональных данных сайта ${getSiteLabel(config)}.`,
       updatedAt: UPDATED_AT,
       content: consentContent,
     },

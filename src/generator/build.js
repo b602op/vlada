@@ -273,9 +273,9 @@ export function buildLanding(options = {}) {
     ? `<meta name="keywords" content="${escapeHtml(keywords)}">`
     : '';
 
-  const faviconPath = resolve(root, 'public/favicon.ico');
+  const faviconPath = resolve(root, 'public/favicon.svg');
   const faviconLink = existsSync(faviconPath)
-    ? '<link rel="icon" href="/favicon.ico" type="image/x-icon">'
+    ? '<link rel="icon" href="/favicon.svg" type="image/x-icon">'
     : '';
 
   // Фоновое изображение hero задаётся через CSS background-image, поэтому браузер
@@ -288,7 +288,8 @@ export function buildLanding(options = {}) {
   const jsonLd = generateAllJsonLd(mergedConfig);
 
   const logoText = escapeHtml(options.siteName || propertyConfig.property.title.split(' ').slice(-2).join(' '));
-  const footerText = `${propertyConfig.agent.name}${propertyConfig.complex?.name ? ', ' + propertyConfig.complex.name : ''}`;
+  const footerText = options.footerText
+  || `${propertyConfig.agent.name}${propertyConfig.complex?.name ? ', ' + propertyConfig.complex.name : ''}`
 
   // ===== Шаблон =====
   const templatePath = resolve(__dirname, '..', 'templates', 'landing.html');

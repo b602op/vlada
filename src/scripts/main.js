@@ -238,6 +238,36 @@
     });
   }
 
+  // Копирование телефона в буфер при клике (только на десктопе)
+  var phoneLink = document.querySelector('.hero-phone[data-copy-phone]');
+  if (phoneLink) {
+    phoneLink.addEventListener('click', function (e) {
+      // Проверяем, что это десктоп (ширина экрана > 768px)
+      if (window.innerWidth <= 768) return;
+
+      e.preventDefault();
+      var phone = this.getAttribute('data-copy-phone');
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(phone).then(function () {
+          // Показываем уведомление о копировании
+          var originalText = phoneLink.textContent;
+          phoneLink.textContent = 'Скопировано!';
+          setTimeout(function () {
+            phoneLink.textContent = originalText;
+          }, 2000);
+        }).catch(function (err) {
+          console.error('Clipboard error:', err);
+          // Fallback: открываем звонок
+          window.location.href = phoneLink.href;
+        });
+      } else {
+        // Fallback для старых браузеров
+        window.location.href = phoneLink.href;
+      }
+    });
+  }
+
   // Показ/скрытие header при скролле
   if (header) {
     window.addEventListener('scroll', function () {

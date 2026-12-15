@@ -55,7 +55,7 @@ real-estate-generator/
 │   ├── images/
 │   │   ├── property/          ← Фотографии объекта
 │   │   └── complex/           ← Фотографии жилого комплекса
-│   └── favicon.ico
+│   └── favicon.svg
 ├── src/
 │   ├── generator/             ← Генератор сборки
 │   │   ├── build.js

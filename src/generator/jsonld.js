@@ -239,6 +239,12 @@ export function generateAgencyJsonLd(site) {
     "description": agency.description || undefined,
     "areaServed": { "@type": "City", "name": "Краснодар" },
     "sameAs": agency.sameAs?.length ? agency.sameAs : undefined,
+    "legalName": site.legal?.fullName || undefined,
+    "taxID": site.legal?.inn || undefined,
+    "foundingDate": site.legal?.foundingDate || undefined,
+    "email": site.legal?.email || undefined,
+    "logo": `${baseUrl}/logo-full.svg`,
+    "image": `${baseUrl}/images/og-home.png`,
   };
   if (agency.address) {
     schema.address = {
