@@ -176,6 +176,11 @@
         // Способы связи (чекбоксы, можно несколько)
         var methodEls = form.querySelectorAll('[name="contactMethods"]:checked');
 
+        // Проверяем, является ли это формой на главной странице
+        var isHomeLeadForm = form.id === 'home-lead-form';
+        var comment = commentEl ? commentEl.value.trim() : '';
+        var finalComment = isHomeLeadForm ? comment : '(заявка по жк форма) ' + comment;
+
         // Отправка
         var data = {
           landing_id: 'krasnodarnedvizhimost',
@@ -184,7 +189,7 @@
           contact_methods: Array.prototype.map.call(methodEls, function (el) {
             return el.value;
           }),
-          comment: commentEl ? commentEl.value.trim() : ''
+          comment: finalComment
         };
 
         if (!endpoint) {

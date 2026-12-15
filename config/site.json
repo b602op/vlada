@@ -23,6 +23,11 @@
     "robots": "index, follow"
   },
   "analytics": { "yandexMetrika": { "enabled": true, "counterId": "115116262" } },
+  "crm": {
+    "enabled": true,
+    "provider": "custom",
+    "endpoint": "https://api.krasnodarnedvizhimost.ru/api/v1/leads"
+  },
   "home": {
     "h1": "Купить недвижимость в Краснодаре",
     "lead": "Помогаем выбрать квартиру в новостройке и сопровождаем сделку до получения ключей.",

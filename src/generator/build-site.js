@@ -53,6 +53,12 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     : { enabled: false };
   js = `window.__ANALYTICS_CONFIG__ = ${jsonForScript(analyticsConfig)};\n` + js;
 
+  const crm = site.crm || {};
+  const crmConfig = crm.enabled && crm.endpoint
+    ? { enabled: true, endpoint: crm.endpoint }
+    : { enabled: false };
+  js = `window.__CRM_CONFIG__ = ${jsonForScript(crmConfig)};\n` + js;
+
   const sections = [
     renderHomeHero(site),
     renderHomeAbout(site),

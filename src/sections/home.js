@@ -88,6 +88,8 @@ export function renderHomeContacts(site) {
     </div>
     <div class="home-contacts__panel">
       <form class="lead-form home-lead-form" id="home-lead-form" novalidate>
+        <input type="hidden" name="landing_id" value="krasnodarnedvizhimost">
+        <input type="hidden" name="object_id" value="">
         <div class="form-group">
           <label for="home-name">Ваше имя *</label>
           <input type="text" id="home-name" name="name" required autocomplete="name" placeholder="Иван Иванов">
