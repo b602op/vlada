@@ -73,6 +73,10 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
   ].join('\n');
 
   const ogImage = seo.ogImage ? new URL(seo.ogImage, canonicalUrl).href : '';
+  const ogImageExists = seo.ogImage && existsSync(resolve(root, 'public', seo.ogImage.replace(/^\//, '')));
+  const heroPreload = ogImageExists
+    ? `<link rel="preload" as="image" href="${escapeHtml(seo.ogImage)}">`
+    : '';
   const websiteLd = `<script type="application/ld+json">\n${JSON.stringify({
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -80,7 +84,27 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     url: canonicalUrl,
     inLanguage: 'ru',
   }, null, 2)}\n<\/script>`;
-  const jsonLd = generateAgencyJsonLd({ ...site, baseUrl }) + '\n\n' + websiteLd;
+  const itemListLd = objects.length > 0
+    ? `<script type="application/ld+json">\n${JSON.stringify({
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      name: 'Объекты недвижимости в Краснодаре',
+      numberOfItems: objects.length,
+      itemListElement: objects.map((o, i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name: o.title,
+        url: `${baseUrl}${o.path}`,
+      })),
+    }, null, 2)}\n<\/script>`
+    : '';
+  const jsonLd = generateAgencyJsonLd({ ...site, baseUrl }) + '\n\n' + websiteLd + (itemListLd ? '\n\n' + itemListLd : '');
+
+  const twitterCard = `
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${escapeHtml(seo.title || site.agency.name)}">
+<meta name="twitter:description" content="${escapeHtml(seo.description || '')}">
+${ogImage ? `<meta name="twitter:image" content="${escapeHtml(ogImage)}">` : ''}`;
 
   const template = readFileSync(resolve(__dirname, '..', 'templates', 'landing.html'), 'utf-8');
   let output = fillTemplate(template, {
@@ -93,7 +117,9 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     OG_IMAGE: escapeHtml(ogImage),
     ROBOTS: escapeHtml(seo.robots || 'index, follow'),
     FAVICON: existsSync(resolve(root, 'public/favicon.svg'))
-      ? '<link rel="icon" href="/favicon.svg" type="image/x-icon">' : '',
+      ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' : '',
+    HERO_PRELOAD: heroPreload,
+    TWITTER_CARDS: twitterCard,
     CSS: css,
     SCRIPT: js,
     SECTIONS: sections,

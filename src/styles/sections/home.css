@@ -315,6 +315,17 @@
   justify-self: start;
 }
 
+.home-contacts__panel .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.home-contacts__panel .btn:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
 .breadcrumbs { padding: 5rem 1rem 0; font-size: 0.875rem; }
 
 @media (max-width: 768px) {

@@ -44,7 +44,7 @@ export function renderHomeAbout(site) {
 export function renderObjectsList(objects) {
   const cards = objects.map((o) => {
     const img = o.image
-      ? `<img src="/images/${escapeHtml(o.image.file)}" alt="${escapeHtml(o.image.alt || o.title)}" loading="lazy">`
+      ? `<img src="/images/${escapeHtml(o.image.file)}" alt="${escapeHtml(o.image.alt || o.title)}" loading="lazy" width="800" height="600" decoding="async">`
       : '';
     const price = o.price ? `от ${Number(o.price).toLocaleString('ru-RU')} ₽` : '';
     return `<article class="object-card">
@@ -100,6 +100,27 @@ export function renderHomeContacts(site) {
           <input type="tel" id="home-phone" name="phone" required autocomplete="tel" placeholder="+7 (___) ___-__-__">
           <span class="error-msg" data-error="phone"></span>
         </div>
+        <fieldset class="form-group contact-method">
+          <legend>Удобный способ связи (можно выбрать несколько)</legend>
+          <div class="contact-method-options">
+            <label class="contact-method-option">
+              <input type="checkbox" name="contactMethods" value="telegram">
+              <span>Telegram</span>
+            </label>
+            <label class="contact-method-option">
+              <input type="checkbox" name="contactMethods" value="max">
+              <span>MAX</span>
+            </label>
+            <label class="contact-method-option">
+              <input type="checkbox" name="contactMethods" value="whatsapp">
+              <span>WhatsApp</span>
+            </label>
+            <label class="contact-method-option">
+              <input type="checkbox" name="contactMethods" value="phone_call">
+              <span>Звонок на телефон</span>
+            </label>
+          </div>
+        </fieldset>
         <div class="form-group">
           <label for="home-comment">Комментарий (необязательно)</label>
           <textarea id="home-comment" name="comment" rows="3" placeholder="Какой объект интересует или удобное время для связи"></textarea>
