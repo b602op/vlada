@@ -6,8 +6,15 @@ import { escapeHtml } from '../generator/utils.js';
 export function renderLocation(config) {
   const { property, complex } = config;
   const address = property?.address || complex?.address || '';
+  const coords = property?.coordinates;
 
   if (!address) return '';
+
+  // Формируем URL для Яндекс.Карт
+  let mapUrl = 'https://yandex.ru/map-widget/v1/';
+  if (coords && coords.lat && coords.lng) {
+    mapUrl = `https://yandex.ru/map-widget/v1/?ll=${coords.lng}%2C${coords.lat}&z=15&pt=${coords.lng}%2C${coords.lat}%2Cscpdm`;
+  }
 
   return `
 <!-- ===== LOCATION ===== -->
@@ -19,7 +26,7 @@ export function renderLocation(config) {
     </div>
     <div class="location-map">
       <iframe
-        src="https://www.openstreetmap.org/export/embed.html?bbox=38.95%2C45.01%2C39.05%2C45.07&layer=mapnik&marker=45.04%2C39.00"
+        src="${escapeHtml(mapUrl)}"
         width="100%"
         height="400"
         style="border:0; border-radius: 12px;"
