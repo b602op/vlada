@@ -181,14 +181,16 @@
         var comment = commentEl ? commentEl.value.trim() : '';
         var finalComment = isHomeLeadForm ? comment : '(заявка по жк форма) ' + comment;
 
+        var contact_methods = Array.prototype.map.call(methodEls, function (el) {
+          return el.value;
+        })
+
         // Отправка
         var data = {
           landing_id: 'krasnodarnedvizhimost',
           name: name,
           phone: phone,
-          contact_methods: Array.prototype.map.call(methodEls, function (el) {
-            return el.value;
-          }),
+          contact_methods: contact_methods.length ? contact_methods : ["phone_call"],
           comment: finalComment
         };
 
