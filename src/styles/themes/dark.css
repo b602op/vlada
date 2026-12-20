@@ -21,4 +21,7 @@
   --border-light: rgba(212, 176, 136, 0.15);
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
   --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.4);
+  /* Акценты шапки/hero */
+  --capsule-green: #1F4A42;
+  --capsule-green-hover: #275d53;
 }

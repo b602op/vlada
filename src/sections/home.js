@@ -1,28 +1,5 @@
 import { escapeHtml } from '../generator/utils.js';
 
-export function renderHomeHero(site) {
-  const { home, agency } = site;
-  const tel = agency.phone.replace(/[^\d+]/g, '');
-  return `<section class="home-hero" id="hero">
-  <div class="container">
-    <div class="home-hero__content">
-      <p class="home-hero__badge">Агентство недвижимости в Краснодаре</p>
-      <h1>${escapeHtml(home.h1)}</h1>
-      <p class="home-hero__lead">${escapeHtml(home.lead)}</p>
-      <div class="home-hero__actions">
-        <a class="btn btn-primary" href="#objects">Смотреть объекты</a>
-        <a class="btn btn-outline hero-phone" href="tel:${escapeHtml(tel)}" data-copy-phone="${escapeHtml(agency.phone)}">${escapeHtml(agency.phone)}</a>
-      </div>
-    </div>
-    <div class="home-hero__trust" aria-label="Преимущества агентства">
-      <span>Подбор под бюджет</span>
-      <span>Проверка документов</span>
-      <span>Сопровождение до сделки</span>
-    </div>
-  </div>
-</section>`;
-}
-
 export function renderHomeAbout(site) {
   const { home, agency } = site;
   const paragraphs = (home.about || []).map((t) => `<p>${escapeHtml(t)}</p>`).join('\n');
@@ -72,70 +49,6 @@ export function renderObjectsList(objects) {
       <p class="home-section-heading__lead">Выберите объект и откройте подробную страницу с фото, описанием и условиями покупки.</p>
     </div>
     <div class="objects-grid">${cards}</div>
-  </div>
-</section>`;
-}
-
-export function renderHomeContacts(site) {
-  const { agency } = site;
-  const tel = agency.phone.replace(/[^\d+]/g, '');
-
-  return `<section class="home-contacts" id="agent">
-  <div class="container">
-    <div class="home-section-heading">
-      <p class="home-section-heading__eyebrow">Свяжитесь с нами</p>
-      <p class="home-section-heading__lead">Оставьте свои контакты и мы свяжемся с вами удобным способом, ответим на вопросы и поможем с подбором объекта или свяжитесь с нами по телефону ${tel}.</p>
-    </div>
-    <div class="home-contacts__panel">
-      <form class="lead-form home-lead-form" id="home-lead-form" novalidate>
-        <input type="hidden" name="landing_id" value="krasnodarnedvizhimost">
-        <input type="hidden" name="object_id" value="">
-        <div class="form-group">
-          <label for="home-name">Ваше имя *</label>
-          <input type="text" id="home-name" name="name" required autocomplete="name" placeholder="Иван Иванов">
-          <span class="error-msg" data-error="name"></span>
-        </div>
-        <div class="form-group">
-          <label for="home-phone">Телефон *</label>
-          <input type="tel" id="home-phone" name="phone" required autocomplete="tel" placeholder="+7 (___) ___-__-__">
-          <span class="error-msg" data-error="phone"></span>
-        </div>
-        <fieldset class="form-group contact-method">
-          <legend>Удобный способ связи (можно выбрать несколько)</legend>
-          <div class="contact-method-options">
-            <label class="contact-method-option">
-              <input type="checkbox" name="contactMethods" value="telegram">
-              <span>Telegram</span>
-            </label>
-            <label class="contact-method-option">
-              <input type="checkbox" name="contactMethods" value="max">
-              <span>MAX</span>
-            </label>
-            <label class="contact-method-option">
-              <input type="checkbox" name="contactMethods" value="whatsapp">
-              <span>WhatsApp</span>
-            </label>
-            <label class="contact-method-option">
-              <input type="checkbox" name="contactMethods" value="phone_call">
-              <span>Звонок на телефон</span>
-            </label>
-          </div>
-        </fieldset>
-        <div class="form-group">
-          <label for="home-comment">Комментарий (необязательно)</label>
-          <textarea id="home-comment" name="comment" rows="3" placeholder="Какой объект интересует или удобное время для связи"></textarea>
-        </div>
-        <div class="form-group consent-group">
-          <label class="contact-method-option">
-            <input type="checkbox" id="home-consent" name="consent" required>
-            <span>Я даю <a href="/consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a></span>
-          </label>
-          <span class="error-msg" data-error="consent"></span>
-        </div>
-        <button type="submit" class="btn btn-primary btn-full" disabled>Отправить заявку</button>
-        <div class="form-status" aria-live="polite"></div>
-      </form>
-    </div>
   </div>
 </section>`;
 }

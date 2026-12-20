@@ -1,0 +1,226 @@
+.home-section-heading {
+  max-width: 760px;
+  margin-bottom: 40px;
+}
+
+.home-section-heading h2 {
+  margin-bottom: 16px;
+  color: var(--heading);
+  font-family: var(--font-body);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+
+.home-section-heading__lead {
+  color: var(--muted-text);
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.home-section-heading__eyebrow,
+.home-hero__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.home-section-heading__eyebrow {
+  margin-bottom: 14px;
+  color: var(--muted-text);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* ===== КОНТАКТЫ ===== */
+
+.home-contacts__panel {
+  display: grid;
+  gap: 16px;
+  max-width: 560px;
+  padding: 32px;
+  border: 1px solid var(--card-border);
+  border-radius: 28px;
+  background: var(--card-bg);
+  box-shadow: var(--shadow);
+}
+
+.home-contacts__phone {
+  color: var(--heading);
+  font-family: var(--font-body);
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+}
+
+.home-contacts__panel p {
+  color: var(--body-text);
+}
+
+.home-contacts__panel .btn {
+  justify-self: start;
+}
+
+.home-contacts__panel .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.home-contacts__panel .btn:disabled:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+/* ===== ФОРМА ЗАЯВКИ: читаемость ===== */
+
+.home-contacts .home-lead-form {
+  display: grid;
+  gap: 22px;
+}
+
+.home-contacts .home-lead-form label,
+.home-contacts .home-lead-form legend {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--body-text);
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 1;
+}
+
+.home-contacts .home-lead-form fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.home-contacts .home-lead-form input[type="text"],
+.home-contacts .home-lead-form input[type="tel"],
+.home-contacts .home-lead-form textarea {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  background: var(--field-bg);
+  color: var(--heading);
+  font-size: 17px;
+}
+
+.home-contacts .home-lead-form input::placeholder,
+.home-contacts .home-lead-form textarea::placeholder {
+  color: var(--muted-text);
+  opacity: 0.7;
+}
+
+.home-contacts .home-lead-form input:focus-visible,
+.home-contacts .home-lead-form textarea:focus-visible {
+  outline: 2px solid rgba(var(--accent-rgb), 0.8);
+  outline-offset: 1px;
+}
+
+/* Выбор способа связи: карточки с иконками */
+.contact-chips {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.contact-chip {
+  position: relative;
+  margin: 0 !important;
+  cursor: pointer;
+}
+
+/* Настоящий чекбокс остаётся для форм и клавиатуры, но не виден */
+.contact-chip input {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+}
+
+.contact-chip__body {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 16px;
+  border: 1px solid var(--field-border);
+  border-radius: 14px;
+  background: var(--field-bg);
+  color: var(--muted-text);
+  font-size: 16px;
+  font-weight: 600;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.contact-chip:hover .contact-chip__body {
+  border-color: rgba(var(--accent-rgb), 0.6);
+}
+
+.contact-chip input:checked + .contact-chip__body {
+  border-color: rgb(var(--accent-rgb));
+  background: rgba(var(--accent-rgb), 0.18);
+  color: var(--heading);
+}
+
+/* Галочка в углу выбранной карточки */
+.contact-chip input:checked + .contact-chip__body::after {
+  content: '✓';
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  color: rgb(var(--accent-rgb));
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.contact-chip input:focus-visible + .contact-chip__body {
+  outline: 2px solid rgba(var(--accent-rgb), 0.9);
+  outline-offset: 2px;
+}
+
+.contact-chip__icon {
+  flex: 0 0 auto;
+}
+
+/* Согласие */
+.home-contacts .home-lead-form .consent-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  color: var(--body-text);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.consent-option input {
+  flex: 0 0 auto;
+  width: 20px;
+  height: 20px;
+  margin-top: 1px;
+  accent-color: rgb(var(--accent-rgb));
+}
+
+.consent-option a {
+  color: var(--heading);
+  text-decoration: underline;
+}
+
+/* Кнопка: понятно, что она неактивна, пока нет согласия */
+.home-lead-form .btn-primary:disabled {
+  opacity: 0.45;
+}
+
+@media (max-width: 480px) {
+  .contact-chips {
+    grid-template-columns: 1fr;
+  }
+}

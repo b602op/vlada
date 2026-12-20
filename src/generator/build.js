@@ -23,7 +23,7 @@ import { renderProperty } from '../sections/property.js';
 import { renderGallery } from '../sections/gallery.js';
 import { renderComplex } from '../sections/complex.js';
 import { renderLocation } from '../sections/location.js';
-import { renderAgent } from '../sections/agent.js';
+import { renderHomeContacts } from '../sections/contacts.js';
 import { createLegalPages } from '../content/legal.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -44,7 +44,8 @@ export const DEFAULT_CSS_FILES = [
   'src/styles/sections/gallery.css',
   'src/styles/sections/complex.css',
   'src/styles/sections/location.css',
-  'src/styles/sections/agent.css',
+  'src/styles/sections/contacts.css',
+  'src/styles/sections/contacts-object.css',
 ];
 
 const VALID_SECTION_IDS = ['hero', 'property', 'gallery', 'complex', 'location', 'agent'];
@@ -64,7 +65,7 @@ const SECTION_RENDERERS = {
   gallery: renderGallery,
   complex: renderComplex,
   location: renderLocation,
-  agent: renderAgent,
+  agent: renderHomeContacts,
 };
 
 /**
@@ -199,6 +200,7 @@ export function buildLanding(options = {}) {
     landing: landingConfig,
     pageUrl: options.canonicalUrl || seo.canonicalUrl || '',
     site: options.site || null, 
+    agency: options.site.agency,
   };
 
   // ===== Секции =====
@@ -223,9 +225,6 @@ export function buildLanding(options = {}) {
   if (options.site) {
     navLinks = '<li><a href="/#objects">Все объекты</a></li>\n' + navLinks;
   }
-  const breadcrumbs = options.site
-    ? `<nav class="breadcrumbs" aria-label="Хлебные крошки"><a href="/">Главная</a> <span aria-hidden="true">›</span> <span>${escapeHtml(propertyConfig.property.title)}</span></nav>`
-    : '';
 
   // ===== CSS =====
   // Стили легальных страниц подключаются к базовой теме (без стилей секций).
@@ -275,7 +274,7 @@ export function buildLanding(options = {}) {
 
   const faviconPath = resolve(root, 'public/favicon.svg');
   const faviconLink = existsSync(faviconPath)
-    ? '<link rel="icon" href="/favicon.svg" type="image/x-icon">'
+    ? '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
     : '';
 
   // Фоновое изображение hero задаётся через CSS background-image, поэтому браузер
@@ -302,7 +301,6 @@ export function buildLanding(options = {}) {
   output = output.replace(/{{CANONICAL_URL}}/g, escapeHtml(canonicalUrl));
   output = output.replace(/{{OG_TITLE}}/g, escapeHtml(title));
   output = output.replace(/{{OG_DESCRIPTION}}/g, escapeHtml(description));
-  output = output.replace(/{{BREADCRUMBS}}/g, () => breadcrumbs);
 
   let ogImageFull = '';
   if (ogImage) {
@@ -316,8 +314,16 @@ export function buildLanding(options = {}) {
       }
     }
   }
+  const twitterCards = [
+    '<meta name="twitter:card" content="summary_large_image">',
+    `<meta name="twitter:title" content="${escapeHtml(title)}">`,
+    `<meta name="twitter:description" content="${escapeHtml(description)}">`,
+    ogImageFull ? `<meta name="twitter:image" content="${escapeHtml(ogImageFull)}">` : '',
+  ].filter(Boolean).join('\n');
+
   output = output.replace(/{{OG_IMAGE}}/g, escapeHtml(ogImageFull));
   output = output.replace(/{{ROBOTS}}/g, escapeHtml(robots));
+  output = output.replace(/{{TWITTER_CARDS}}/g, () => twitterCards);
   output = output.replace(/{{FAVICON}}/g, faviconLink);
   output = output.replace(/{{HERO_PRELOAD}}/g, heroPreload);
   output = output.replace(/{{CSS}}/g, minifiedCss);
@@ -328,6 +334,15 @@ export function buildLanding(options = {}) {
   output = output.replace(/{{FOOTER_TEXT}}/g, escapeHtml(footerText));
   output = output.replace(/{{YEAR}}/g, String(new Date().getFullYear()));
 
+  // Анимированный фон и переключатель темы — только на главной странице.
+  // На страницах объектов плейсхолдеры остаются пустыми.
+  for (const placeholder of [
+    'SCENE_THEME_CLASS', 'SCENE_CANVAS', 'SCENE_SCRIM',
+    'THEME_TOGGLE', 'HEADER_CTA', 'MOBILE_MENU',
+  ]) {
+    output = output.replace(new RegExp(`{{${placeholder}}}`, 'g'), '');
+  }
+
   output = output.replace('</body>', jsonLd + '\n</body>');
 
   // ===== Яндекс Метрика =====
@@ -335,6 +350,12 @@ export function buildLanding(options = {}) {
     ? metrikaScript(analytics.counterId)
     : '';
   output = output.replace('{{ANALYTICS_SCRIPT}}', () => analyticsScript);
+
+
+
+  // ===== Проверка на пустые плейсхолдеры ======
+  const leftovers = output.match(/{{[A-Z_]+}}/g);
+  if (leftovers) throw new Error('Не заменены плейсхолдеры: ' + [...new Set(leftovers)].join(', '));
 
   // ===== Запись результата =====
   if (!existsSync(outDir)) mkdirSync(outDir, { recursive: true });

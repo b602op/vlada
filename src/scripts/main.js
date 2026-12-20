@@ -6,26 +6,33 @@
 
   // Мобильное меню
   var toggle = document.querySelector('.nav-toggle');
-  var navLinks = document.querySelector('.nav-links');
+  var mobileMenu = document.querySelector('.mobile-menu');
+  var navLinks = mobileMenu || document.querySelector('.nav-links');
+  var menuOpen = false;
+
+  function setMobileMenu(open) {
+    menuOpen = open;
+    if (toggle) {
+      toggle.setAttribute('aria-expanded', open);
+      toggle.textContent = open ? '✕' : '☰';
+    }
+    if (mobileMenu) {
+      mobileMenu.hidden = !open;
+      mobileMenu.classList.toggle('open', open);
+    }
+  }
+
   if (toggle && navLinks) {
     toggle.addEventListener('click', function () {
-      var isOpen = navLinks.classList.toggle('open');
-      toggle.setAttribute('aria-expanded', isOpen);
-      toggle.textContent = isOpen ? '✕' : '☰';
+      setMobileMenu(!menuOpen);
     });
   }
 
   // Закрытие мобильного меню при клике на ссылку
-  var navItems = document.querySelectorAll('.nav-links a');
+  var navItems = document.querySelectorAll('.mobile-menu a');
   navItems.forEach(function (item) {
     item.addEventListener('click', function () {
-      if (navLinks.classList.contains('open')) {
-        navLinks.classList.remove('open');
-        if (toggle) {
-          toggle.setAttribute('aria-expanded', 'false');
-          toggle.textContent = '☰';
-        }
-      }
+      if (menuOpen) setMobileMenu(false);
     });
   });
 

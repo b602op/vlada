@@ -8,6 +8,36 @@
   padding: 0;
 }
 
+/* ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ОФОРМЛЕНИЯ ===== */
+:root {
+  /* Фон-запасной до загрузки скрипта */
+  --scene-fallback: #0a1220;
+
+  /* Стекло (тёмная тема по умолчанию) */
+  --glass-bg: rgba(20, 45, 45, 0.55);
+  --glass-bg-strong: rgba(20, 50, 55, 0.55);
+  --glass-border: rgba(255, 255, 255, 0.08);
+  --glass-blur: 14px;
+
+  /* Текст поверх стекла */
+  --on-glass: #ffffff;
+  --on-glass-muted: rgba(255, 255, 255, 0.86);
+
+  /* Переключатель темы */
+  --toggle-active-bg: #ffffff;
+  --toggle-active-text: #12201f;
+  --toggle-inactive-text: #ffffff;
+  --toggle-thumb-ms: 250ms;
+
+  /* Пили «капсула» */
+  --pill-radius: 32px;
+  --pill-height: 56px;
+}
+
+html {
+  background: var(--scene-fallback);
+}
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;
@@ -182,6 +212,45 @@ section {
   padding: 80px 0;
 }
 
+/* ===== SCENE BACKGROUND (главная) ===== */
+/* Полноэкранный canvas-фон; не перехватывает события мыши. */
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+  display: block;
+}
+
+/* Лёгкий градиент слева под текстом hero; справа (здание) не затемняет. */
+.scene-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(0, 0, 0, 0.35) 0%,
+    rgba(0, 0, 0, 0.18) 34%,
+    rgba(0, 0, 0, 0) 62%
+  );
+}
+
+/* Контент сайта всегда поверх сцены и градиента */
+.site-header,
+#main-content,
+.breadcrumbs {
+  position: relative;
+  z-index: 2;
+}
+
+#main-content {
+  position: relative;
+  z-index: 2;
+}
+
 /* ===== HEADER ===== */
 .site-header {
   position: fixed;
@@ -189,86 +258,229 @@ section {
   left: 0;
   right: 0;
   z-index: 100;
-  background: var(--bg-header);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--border-light);
-  transition: background 0.3s ease;
+  background: transparent;
+  border-bottom: 0;
+  padding: 14px 0;
+  transition: transform 0.3s ease, background 0.3s ease;
 }
 
 .nav-container {
-  max-width: 1200px;
+  max-width: 1280px;
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 64px;
+  gap: 12px;
+}
+
+/* Группа слева: широкая капсула + бургер (моб.) */
+.nav-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Группа справа: переключатель темы + CTA */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 0 0 auto;
+}
+
+/* Общий вид «тёмного стекла» капсул */
+.nav-capsule,
+.theme-toggle,
+.header-cta {
+  display: inline-flex;
+  align-items: center;
+  height: var(--pill-height);
+  border-radius: var(--pill-radius);
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+}
+
+.nav-capsule--brand {
+  gap: 28px;
+  padding: 6px 30px 6px 30px;
+  flex: 0 1 auto;
+  min-width: 0;
 }
 
 .logo {
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 700;
-  color: var(--text-primary);
+  color: var(--on-glass);
 }
 
-.logo-img { display: block; height: 48px; width: auto; }
+.logo-img { display: block; height: 36px; width: auto; }
 .logo-img--dark { display: none; }
+/* На тёмном стекле шапки главной используем светлый логотип */
 [data-theme="dark"] .logo-img--light { display: none; }
 [data-theme="dark"] .logo-img--dark { display: block; }
 
-
-.home-hero {
-  position: relative;   /* точка отсчёта для абсолютных детей */
-  overflow: hidden;     /* чтобы canvas не вылезал, если он крупнее */
-  padding: 6rem 0;
-}
-
-.home-hero canvas {
-  position: absolute;
-  inset: 0;             /* top/right/bottom/left: 0 */
-  width: 100%;
-  height: 100%;
-  z-index: 0;           /* под контентом */
-}
-
-.home-hero .container {
-  position: relative;
-  z-index: 1;           /* текст поверх canvas */
-}
-
-/* сама подложка под текстом */
-.home-hero__content {
-  background: rgba(255, 255, 255, 0.75);  /* или rgba(0,0,0,.55) для тёмной темы */
-  backdrop-filter: blur(6px);              /* блюр сцены под панелью */
-  -webkit-backdrop-filter: blur(6px);
-  border-radius: 12px;
-  padding: 2rem 2.5rem;
-  display: inline-block;                   /* подложка по ширине текста, а не на весь контейнер */
-}
-
 .nav-links {
   display: flex;
-  gap: 32px;
+  gap: 26px;
   align-items: center;
 }
 
 .nav-links a {
-  font-size: 15px;
-  color: var(--text-nav);
-  transition: color 0.2s;
+  font-size: 16px;
+  color: var(--on-glass);
+  transition: opacity 0.2s;
   position: relative;
+  white-space: nowrap;
 }
 
 .nav-links a:hover, .nav-links a:focus-visible {
-  color: var(--accent);
+  opacity: 0.72;
+}
+
+/* ===== HEADER CTA (тёмно-зелёная капсула) ===== */
+.header-cta {
+  gap: 10px;
+  padding: 0 22px;
+  background: var(--capsule-green);
+  border-color: rgba(255, 255, 255, 0.06);
+  color: var(--on-glass);
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.header-cta:hover, .header-cta:focus-visible {
+  background: var(--capsule-green-hover);
+}
+
+.header-cta__arrow {
+  font-size: 18px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.header-cta:hover .header-cta__arrow {
+  transform: translate(2px, -2px);
+}
+
+/* ===== THEME TOGGLE (День / Ночь) ===== */
+.theme-toggle {
+  position: relative;
+  display: inline-flex;
+  padding: 5px;
+  cursor: pointer;
+}
+
+.theme-toggle__option {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  flex: 1 1 0;
+  height: calc(var(--pill-height) - 12px);
+  padding: 0 16px;
+  border: 0;
+  border-radius: calc(var(--pill-radius) - 6px);
+  background: transparent;
+  color: var(--toggle-inactive-text);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color var(--toggle-thumb-ms) ease;
+}
+
+.theme-toggle__icon { display: block; }
+
+.theme-toggle__option.is-active {
+  color: var(--toggle-active-text);
+}
+
+/* Ползунок под активной пилюлей: ровно половина внутренней области */
+.theme-toggle__thumb {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc((100% - 10px) / 2);
+  border-radius: calc(var(--pill-radius) - 6px);
+  background: var(--toggle-active-bg);
+  z-index: 1;
+  transition: transform var(--toggle-thumb-ms) ease;
+  pointer-events: none;
+}
+
+.theme-toggle[data-active="night"] .theme-toggle__thumb {
+  transform: translateX(calc(100% + 1px));
+}
+
+.nav-toggle {
+  display: none;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--pill-radius);
+  height: var(--pill-height);
+  width: var(--pill-height);
+  font-size: 22px;
+  color: var(--on-glass);
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===== MOBILE MENU ===== */
+.mobile-menu {
+  position: fixed;
+  top: 84px;
+  left: 16px;
+  right: 16px;
+  z-index: 99;
+  padding: 14px;
+  border-radius: 24px;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: 0 16px 32px rgba(0, 0, 0, 0.28);
+}
+
+.mobile-menu[hidden] { display: none; }
+
+.mobile-menu__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mobile-menu__list a {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 16px;
+  color: var(--on-glass);
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.mobile-menu__list a:hover,
+.mobile-menu__list a:focus-visible {
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .nav-toggle {
   display: none;
   background: none;
-  border: none;
+  border: 1px solid var(--text-primary);
   font-size: 24px;
   color: var(--text-primary);
   padding: 4px;
@@ -307,48 +519,44 @@ section {
     padding: 56px 0;
   }
 
-  /* Убираем backdrop-filter у шапки: иначе выпадающее меню
-     не может размывать фон страницы (вложенный backdrop root). */
+  /* Шапка: логотип + бургер + переключатель темы */
   .site-header {
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
-    background: var(--bg-header);
+    padding: 10px 0;
+  }
+
+  .nav-container {
+    padding: 0 16px;
+  }
+
+  .nav-capsule--brand {
+    padding: 4px 14px 4px 18px;
+    gap: 12px;
+  }
+
+  .logo-img {
+    height: 30px;
   }
 
   .nav-links {
     display: none;
-    position: absolute;
-    top: 64px;
-    left: 0;
-    right: 0;
-    flex-direction: column;
-    background: var(--bg-header);
-    backdrop-filter: blur(20px) saturate(140%);
-    -webkit-backdrop-filter: blur(20px) saturate(140%);
-    padding: 24px;
-    gap: 16px;
-    border-bottom: 1px solid var(--border);
-    box-shadow: 0 16px 32px rgba(0, 0, 0, 0.12);
   }
 
-  .nav-links.open {
-    display: flex;
-    animation: nav-drop 0.2s ease-out;
-  }
-
-  @keyframes nav-drop {
-    from {
-      opacity: 0;
-      transform: translateY(-8px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .header-cta {
+    display: none;
   }
 
   .nav-toggle {
-    display: block;
+    display: inline-flex;
+    flex: 0 0 auto;
+    margin-left: auto;
+  }
+
+  .theme-toggle__label {
+    display: none;
+  }
+
+  .theme-toggle__option {
+    padding: 0 13px;
   }
 
   .mobile-cta-bar {

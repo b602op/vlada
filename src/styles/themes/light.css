@@ -12,7 +12,7 @@
   --bg-section-alt: #f5f0ea;
   --bg-header: rgba(250, 248, 245, 0.92);
   --bg-footer: #2c2c2c;
-  --text-primary: #2c2c2c;
+  --text-primary: #505050;
   --text-secondary: #5a5a5a;
   --text-nav: #4a4a4a;
   --footer-text: #999;
@@ -23,4 +23,8 @@
   --border-light: rgba(200, 164, 122, 0.2);
   --shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
   --shadow-hover: 0 8px 32px rgba(0, 0, 0, 0.1);
+  /* Акценты шапки/hero */
+  --capsule-green-hover: #00851817;
+  --capsule-green: rgba(255, 255, 255, 0.55);
+  border: 1px solid var(rgba(255, 255, 255, 0.5));
 }

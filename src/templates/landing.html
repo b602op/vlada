@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru" data-theme="{{THEME}}">
+<html lang="ru" data-theme="{{THEME}}"{{SCENE_THEME_CLASS}}>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,7 +17,6 @@
 <meta name="robots" content="{{ROBOTS}}">
 {{TWITTER_CARDS}}
 {{FAVICON}}
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
 {{HERO_PRELOAD}}
 <style>{{CSS}}</style>
 </head>
@@ -25,23 +24,34 @@
 <a class="skip-link" href="#main-content">Перейти к основному содержанию</a>
 <header class="site-header" id="site-header">
   <nav class="nav-container" aria-label="Основная навигация">
-    <a class="logo" href="/">
-      <img class="logo-img logo-img--light" src="/logo-on-light.svg" alt="LADA_RIELT — агентство недвижимости в Краснодаре" width="160" height="62">
-      <img class="logo-img logo-img--dark" src="/logo-on-dark.svg" alt="" width="160" height="62" aria-hidden="true">
-    </a>
-    <ul class="nav-links" role="list">
-      {{NAV_LINKS}}
-    </ul>
-    <button class="nav-toggle" aria-label="Открыть меню" aria-expanded="false">☰</button>
+    <div class="nav-main">
+      <div class="nav-capsule nav-capsule--brand">
+        <a class="logo" href="/">
+          <img class="logo-img logo-img--light" src="/logo-on-light.svg" alt="LADA_RIELT — агентство недвижимости в Краснодаре" width="160" height="62">
+          <img class="logo-img logo-img--dark" src="/logo-on-dark.svg" alt="" width="160" height="62" aria-hidden="true">
+        </a>
+        <ul class="nav-links" role="list">
+          {{NAV_LINKS}}
+        </ul>
+      </div>
+      <button class="nav-toggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="nav-links-mobile">☰</button>
+    </div>
+    <div class="nav-actions">
+      {{THEME_TOGGLE}}
+      {{HEADER_CTA}}
+    </div>
   </nav>
 </header>
-{{BREADCRUMBS}}
+{{SCENE_CANVAS}}
+{{SCENE_SCRIM}}
 <main id="main-content">
 {{SECTIONS}}
 </main>
+{{MOBILE_MENU}}
 <footer class="site-footer">
   <div class="container">
     <p>&copy; {{YEAR}} {{FOOTER_TEXT}}. Все права защищены.</p>
+    <p><a href="/privacy.html">Политика конфиденциальности</a> · <a href="/consent.html">Согласие на обработку данных</a></p>
   </div>
 </footer>
 <!-- Mobile sticky CTA -->

@@ -13,8 +13,12 @@ import {
 } from './build.js';
 import { generateAgencyJsonLd } from './jsonld.js';
 import {
-  renderHomeHero, renderHomeAbout, renderObjectsList, renderHomeContacts,
+  renderHomeAbout, renderObjectsList,
 } from '../sections/home.js';
+
+import { renderHomeContacts } from '../sections/contacts.js'
+
+import { renderHomeHero } from '../sections/home-hero.js'
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -44,10 +48,18 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     DEFAULT_CSS_FILES[0],
     `src/styles/themes/${theme}.css`,
     'src/styles/sections/home.css',
-    'src/styles/sections/agent.css',
+    'src/styles/sections/contacts.css',
   ], root, 'CSS'));
 
   let js = collectAssets(['src/scripts/main.js', 'src/scripts/analytics.js'], root, 'JS');
+
+  // Скрипты фона и темы подключаются только на главной странице.
+  const sceneJs = collectAssets([
+    'src/assets/animation.js',
+    'src/scripts/scene-theme.js',
+  ], root, 'JS');
+  js = sceneJs + '\n' + js;
+
   const analyticsConfig = analytics.enabled && analytics.counterId
     ? { enabled: true, counterId: analytics.counterId }
     : { enabled: false };
@@ -71,6 +83,24 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     '<li><a href="#objects">Объекты</a></li>',
     '<li><a href="#agent">Контакты</a></li>',
   ].join('\n');
+
+  // ===== Анимированный фон (только главная) =====
+  // Класс темы выставляется сразу, чтобы не было вспышки при загрузке.
+  const sceneThemeClass = ' class="theme-night"';
+  const sceneCanvas = '<canvas id="scene" aria-hidden="true"></canvas>';
+  const sceneScrim = '<div class="scene-scrim" aria-hidden="true"></div>';
+
+  // Тёмно-зелёная капсула «Связаться с нами»
+  const headerCta = '<a class="header-cta" href="#agent">Связаться с нами <span class="header-cta__arrow" aria-hidden="true">↗</span></a>';
+
+  // Мобильное меню: логотип + бургер + переключатель темы
+  const mobileMenu = `<div class="mobile-menu" id="nav-links-mobile" hidden>
+  <ul class="mobile-menu__list" role="list">
+    <li><a href="#about">Об агентстве</a></li>
+    <li><a href="#objects">Объекты</a></li>
+    <li><a href="#agent">Контакты</a></li>
+  </ul>
+</div>`;
 
   const ogImage = seo.ogImage ? new URL(seo.ogImage, canonicalUrl).href : '';
   const ogImageExists = seo.ogImage && existsSync(resolve(root, 'public', seo.ogImage.replace(/^\//, '')));
@@ -128,6 +158,11 @@ ${ogImage ? `<meta name="twitter:image" content="${escapeHtml(ogImage)}">` : ''}
     FOOTER_TEXT: escapeHtml(legalLine(site)),
     YEAR: new Date().getFullYear(),
     ANALYTICS_SCRIPT: analytics.enabled && analytics.counterId ? metrikaScript(analytics.counterId) : '',
+    SCENE_THEME_CLASS: sceneThemeClass,
+    SCENE_CANVAS: sceneCanvas,
+    SCENE_SCRIM: sceneScrim,
+    HEADER_CTA: headerCta,
+    MOBILE_MENU: mobileMenu,
   });
 
   // JSON-LD перед последним </body>
