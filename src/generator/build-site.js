@@ -7,7 +7,7 @@ import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import process from 'node:process';
 
-import { escapeHtml, readJson, minifyCss, projectRoot } from './utils.js';
+import { escapeHtml, readJson, minifyCss, minifyJs, projectRoot } from './utils.js';
 import {
   buildLanding, collectAssets, jsonForScript, metrikaScript, DEFAULT_CSS_FILES,
 } from './build.js';
@@ -38,7 +38,7 @@ function legalLine(site) {
   return `${l.shortName}, ОГРНИП ${l.ogrnip}, ИНН ${l.inn}`;
 }
 
-function buildHome({ site, baseUrl, objects, root, outDir }) {
+async function buildHome({ site, baseUrl, objects, root, outDir }) {
   const theme = site.theme || 'light';
   const seo = site.seo || {};
   const canonicalUrl = `${baseUrl}/`;
@@ -56,7 +56,6 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
   // Скрипты фона и темы подключаются только на главной странице.
   const sceneJs = collectAssets([
     'src/assets/animation.js',
-    'src/scripts/scene-theme.js',
   ], root, 'JS');
   js = sceneJs + '\n' + js;
 
@@ -70,6 +69,8 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     ? { enabled: true, endpoint: crm.endpoint }
     : { enabled: false };
   js = `window.__CRM_CONFIG__ = ${jsonForScript(crmConfig)};\n` + js;
+  
+  js = await minifyJs(js);
 
   const sections = [
     renderHomeHero(site),
@@ -118,7 +119,7 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
     ? `<script type="application/ld+json">\n${JSON.stringify({
       '@context': 'https://schema.org',
       '@type': 'ItemList',
-      name: 'Объекты недвижимости в Краснодаре',
+      name: 'Объекты недвижимости в&nbsp;Краснодаре',
       numberOfItems: objects.length,
       itemListElement: objects.map((o, i) => ({
         '@type': 'ListItem',
@@ -135,6 +136,10 @@ function buildHome({ site, baseUrl, objects, root, outDir }) {
 <meta name="twitter:title" content="${escapeHtml(seo.title || site.agency.name)}">
 <meta name="twitter:description" content="${escapeHtml(seo.description || '')}">
 ${ogImage ? `<meta name="twitter:image" content="${escapeHtml(ogImage)}">` : ''}`;
+
+  const tel = site.agency.phone.replace(/[^\d+]/g, '');
+
+  const phone = `<a class="hero-phone" href="tel:${escapeHtml(tel)}" data-copy-phone="${escapeHtml(site.agency.phone)}">${escapeHtml(site.agency.phone).replaceAll('-', ' ')}</a>`
 
   const template = readFileSync(resolve(__dirname, '..', 'templates', 'landing.html'), 'utf-8');
   let output = fillTemplate(template, {
@@ -163,6 +168,7 @@ ${ogImage ? `<meta name="twitter:image" content="${escapeHtml(ogImage)}">` : ''}
     SCENE_SCRIM: sceneScrim,
     HEADER_CTA: headerCta,
     MOBILE_MENU: mobileMenu,
+    PHONE: phone,
   });
 
   // JSON-LD перед последним </body>
@@ -174,7 +180,7 @@ ${ogImage ? `<meta name="twitter:image" content="${escapeHtml(ogImage)}">` : ''}
   return outFile;
 }
 
-export function buildSite(options = {}) {
+export async function buildSite(options = {}) {
   const root = options.root || projectRoot;
   const configDir = options.configDir || resolve('config');
   const outDir = options.outDir || resolve('dist');
@@ -193,16 +199,17 @@ export function buildSite(options = {}) {
 
   // 1. Страницы объектов
   const objects = [];
-  slugs.forEach((slug, index) => {
+
+  for (const [index, slug] of slugs.entries()) {
     const dir = join(objectsDir, slug);
     const path = `/objects/${slug}/`;
 
-    buildLanding({
+    await buildLanding({
       root,
       configDir: dir,
       outDir: join(outDir, 'objects', slug),
       siteDir: outDir,
-      writeShared: index === 0,           // общие файлы (public, политика) пишем один раз
+      writeShared: index === 0,
       canonicalUrl: `${baseUrl}${path}`,
       siteName: site.agency.name,
       site: { ...site, baseUrl },
@@ -218,10 +225,10 @@ export function buildSite(options = {}) {
       price: property.price,
       image: (images?.property || [])[0] || null,
     });
-  });
+  }
 
   // 2. Главная агентства
-  const homeFile = buildHome({ site, baseUrl, objects, root, outDir });
+  const homeFile = await buildHome({ site, baseUrl, objects, root, outDir });
 
   // 3. sitemap.xml и robots.txt
   const today = new Date().toISOString().split('T')[0];
@@ -240,13 +247,16 @@ export function buildSite(options = {}) {
 
 // ===== CLI =====
 const isMain = process.argv[1] && resolve(process.argv[1]) === __filename;
+
 if (isMain) {
-  try {
-    const { homeFile, objects } = buildSite();
-    console.log(`✅  Главная: ${homeFile}`);
-    for (const o of objects) console.log(`✅  Объект: ${o.path}`);
-  } catch (error) {
-    console.error('❌  Ошибка сборки:', error.message);
-    process.exit(1);
-  }
+  (async () => {
+    try {
+      const { homeFile, objects } = await buildSite();
+      console.log(`✅  Главная: ${homeFile}`);
+      for (const o of objects) console.log(`✅  Объект: ${o.path}`);
+    } catch (error) {
+      console.error('❌  Ошибка сборки:', error.message);
+      process.exit(1);
+    }
+  })();
 }

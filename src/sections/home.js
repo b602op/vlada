@@ -3,17 +3,21 @@ import { escapeHtml } from '../generator/utils.js';
 export function renderHomeAbout(site) {
   const { home, agency } = site;
   const paragraphs = (home.about || []).map((t) => `<p>${escapeHtml(t)}</p>`).join('\n');
-  const services = (home.services || [])
-    .map((s) => `<li><h3>${escapeHtml(s.title)}</h3><p>${escapeHtml(s.text)}</p></li>`)
-    .join('\n');
+  const aboutImage = home.aboutImage
+    ? `<figure class="home-about__media">
+  <img src="/images/${escapeHtml(home.aboutImage.file)}" alt="${escapeHtml(home.aboutImage.alt || agency.name)}" width="1021" height="1229" loading="lazy" decoding="async" fetchpriority="low">
+</figure>`
+    : '';
   return `<section class="home-about" id="about">
   <div class="container">
     <div class="home-section-heading">
       <p class="home-section-heading__eyebrow">Почему нам доверяют</p>
       <h2>Об агентстве ${escapeHtml(agency.name)}</h2>
     </div>
-    <div class="home-about__text">${paragraphs}</div>
-    <ul class="home-services">${services}</ul>
+    <div class="home-about__grid${aboutImage ? '' : ' home-about__grid--no-media'}">
+      ${aboutImage}
+      <div class="home-about__text">${paragraphs}</div>
+    </div>
   </div>
 </section>`;
 }
@@ -45,7 +49,7 @@ export function renderObjectsList(objects) {
   <div class="container">
     <div class="home-section-heading">
       <p class="home-section-heading__eyebrow">Актуальные предложения</p>
-      <h2>Объекты недвижимости в Краснодаре</h2>
+      <h2>Объекты недвижимости в&nbsp;Краснодаре</h2>
       <p class="home-section-heading__lead">Выберите объект и откройте подробную страницу с фото, описанием и условиями покупки.</p>
     </div>
     <div class="objects-grid">${cards}</div>

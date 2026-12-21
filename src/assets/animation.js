@@ -13,7 +13,7 @@ function initSceneBackground() {
   if (!ctx) return null;
 
   const SUNRISE = 7.5;
-  const SUNSET = 16.5;
+  const SUNSET = 18;
   const WIND = 1;
   const LIT_PROB = 0.6;
 
@@ -119,80 +119,12 @@ function initSceneBackground() {
 
   const GLOW = [255, 200, 120];
 
-  /* ================= TIME ================= */
-
-  // Час сцены. По умолчанию — реальное время пользователя;
-  // переключатель «День / Ночь» задаёт 12 или 23.
-  // Смена анимируется в frame() через hourFrom/hourTo/hourAnim.
-  const DAY_HOUR = 12;
-  const NIGHT_HOUR = 23;
-  const HOUR_TRANSITION_MS = 1200;
-
-  let hourMode = 'auto';     // 'auto' | 'day' | 'night'
-  let hourFrom = null;
-  let hourTo = null;
-  let hourAnimStart = 0;
-  let hourCurrent = null;
-
-  const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-
   function realHours() {
     const forced = getHourFromUrl();
     if (forced !== null) return forced;
 
     const d = new Date();
     return d.getHours() + d.getMinutes() / 60 + d.getSeconds() / 3600;
-  }
-
-  function targetHours() {
-    if (hourMode === 'day') return DAY_HOUR;
-    if (hourMode === 'night') return NIGHT_HOUR;
-    return realHours();
-  }
-
-  function currentHours(now) {
-    const base = hourMode === 'auto'
-      ? realHours()
-      : (hourTo !== null ? hourTo : targetHours());
-
-    if (hourTo === null) {
-      hourCurrent = base;
-      return base;
-    }
-
-    const p = clamp((now - hourAnimStart) / HOUR_TRANSITION_MS, 0, 1);
-    const eased = easeInOutCubic(p);
-    hourCurrent = lerp(hourFrom, hourTo, eased);
-
-    if (p >= 1) {
-      hourFrom = null;
-      hourTo = null;
-    }
-
-    return hourCurrent;
-  }
-
-  function setHourMode(mode) {
-    if (mode !== 'day' && mode !== 'night' && mode !== 'auto') return;
-    if (mode === hourMode) return;
-
-    const now = performance.now();
-    const from = hourCurrent !== null ? hourCurrent : targetHours();
-
-    hourMode = mode;
-
-    if (mode === 'auto') {
-      hourFrom = null;
-      hourTo = null;
-    } else {
-      hourFrom = from;
-      hourTo = mode === 'day' ? DAY_HOUR : NIGHT_HOUR;
-      hourAnimStart = now;
-    }
-
-    // Анимация часа сама по себе не «двигает» облака при reduced-motion,
-    // поэтому кадр нужно перерисовать принудительно.
-    requestStaticFrame();
   }
 
   function dayInfo(h) {
@@ -1110,7 +1042,7 @@ function initSceneBackground() {
   let destroyed = false;
 
   function render(now, dt) {
-    const env = dayInfo(currentHours(now));
+    const env = dayInfo(realHours());
 
     // При reduced-motion ветер не меняется, облака не дрейфуют.
     const windNow = reducedMotion()
@@ -1221,11 +1153,7 @@ function initSceneBackground() {
   let appliedTheme = null;
 
   function applySceneTheme(day) {
-    let theme;
-
-    if (hourMode === 'day') theme = 'day';
-    else if (hourMode === 'night') theme = 'night';
-    else theme = day >= THEME_DAY_AT ? 'day' : 'night';
+    const theme = day >= THEME_DAY_AT ? 'day' : 'night';
 
     if (theme === appliedTheme) return;
     appliedTheme = theme;
@@ -1273,24 +1201,9 @@ function initSceneBackground() {
   // Анимация запускается только при видимой вкладке.
   if (!document.hidden) start();
 
-  // Если в URL задан ?hour=, программные вызовы setHourMode (восстановление
-  // сохранённой темы и т.п.) игнорируются, пока пользователь сам не нажал
-  // на страницу или клавишу.
-  const hourFromUrl = getHourFromUrl() !== null;
-  let userInteracted = false;
-  const markInteracted = () => { userInteracted = true; };
-
-  document.addEventListener('pointerdown', markInteracted, { capture: true, once: true });
-  document.addEventListener('keydown', markInteracted, { capture: true, once: true });
-
   /* ================= PUBLIC API ================= */
 
   const api = {
-    setHourMode(mode) {
-      if (hourFromUrl) return; // ?hour= важнее любых внешних переключений
-      setHourMode(mode);
-    },
-    getHourMode: () => hourMode,
     start,
     stop,
     destroy() {
@@ -1306,28 +1219,14 @@ function initSceneBackground() {
           motionQuery.removeListener(onMotionChange);
         }
       }
-
-      if (window.__sceneBackground === api) {
-        window.__sceneBackground = null;
-      }
     },
   };
-
-  // Публичный API для переключателя темы (scene-theme.js).
-  window.__sceneBackground = api;
 
   return api;
 }
 
-window.initSceneBackground = window.initSceneBackground || initSceneBackground;
-
 function bootSceneBackground() {
-  if (window.__sceneBackground) return window.__sceneBackground;
-
-  const scene = window.initSceneBackground();
-  window.__sceneBackground = scene || null;
-
-  return scene;
+  initSceneBackground();
 }
 
 if (document.readyState === 'loading') {

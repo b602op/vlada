@@ -4,6 +4,7 @@
 import { readFileSync, existsSync, mkdirSync, copyFileSync, readdirSync, statSync, rmSync } from 'node:fs';
 import { join, resolve, dirname, extname, basename, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { minify } from 'terser';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -137,8 +138,29 @@ export function minifyCss(css) {
     .trim();
 }
 
-// Минификация JavaScript намеренно не реализуется:
-// самописная минификация на регулярных выражениях портит строки
-// (например, URL вида "https://..."), поэтому JS встраивается как есть.
+/**
+ * Минификация JavaScript
+ * Удаляет обычные комментарии, сокращает код и имена локальных переменных.
+ * Лицензионные комментарии /*! ... *\/ сохраняются.
+ */
+export async function minifyJs(js) {
+  const result = await minify(js, {
+    compress: true,
+    mangle: true,
+    format: {
+      comments: /^!/,
+    },
+  });
+
+  if (result.error) {
+    throw new Error(`Ошибка минификации JavaScript: ${result.error.message}`);
+  }
+
+  if (!result.code) {
+    throw new Error('Terser не вернул результат минификации JavaScript');
+  }
+
+  return result.code;
+}
 
 export { projectRoot, __dirname };

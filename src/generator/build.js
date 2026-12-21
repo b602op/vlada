@@ -14,6 +14,7 @@ import {
   escapeHtml,
   readJson,
   minifyCss,
+  minifyJs,
   projectRoot,
 } from './utils.js';
 
@@ -174,7 +175,7 @@ function generatePhotoManifest(propertyConfig, imagesRoot) {
  * @param {string[]} [options.cssFiles] переопределение списка CSS
  * @returns {{ outFile: string, html: string }}
  */
-export function buildLanding(options = {}) {
+export async function buildLanding(options = {}) {
   const root = options.root || projectRoot;
   const configDir = options.configDir || resolve('config');
   const outDir = options.outDir || resolve('dist');
@@ -200,7 +201,7 @@ export function buildLanding(options = {}) {
     landing: landingConfig,
     pageUrl: options.canonicalUrl || seo.canonicalUrl || '',
     site: options.site || null, 
-    agency: options.site.agency,
+    agency: options.site?.agency || propertyConfig.agent,
   };
 
   // ===== Секции =====
@@ -259,6 +260,8 @@ export function buildLanding(options = {}) {
   } else {
     allJs = `window.__ANALYTICS_CONFIG__ = ${jsonForScript({ enabled: false })};\n` + allJs;
   }
+
+  allJs = await minifyJs(allJs);
 
   // ===== SEO =====
   const title = seo.title || propertyConfig.property.title;
@@ -333,6 +336,7 @@ export function buildLanding(options = {}) {
   output = output.replace(/{{LOGO_TEXT}}/g, logoText);
   output = output.replace(/{{FOOTER_TEXT}}/g, escapeHtml(footerText));
   output = output.replace(/{{YEAR}}/g, String(new Date().getFullYear()));
+  output = output.replace(/{{PHONE}}/g, '');
 
   // Анимированный фон и переключатель темы — только на главной странице.
   // На страницах объектов плейсхолдеры остаются пустыми.
@@ -419,25 +423,27 @@ function parseArgs(argv) {
 const isMainModule = process.argv[1] && resolve(process.argv[1]) === __filename;
 
 if (isMainModule) {
-  const args = parseArgs(process.argv.slice(2));
-  const configDir = args.config ? resolve(args.config) : resolve('config');
-  const outDir = args.out ? resolve(args.out) : resolve('dist');
+  (async () => {
+    const args = parseArgs(process.argv.slice(2));
+    const configDir = args.config ? resolve(args.config) : resolve('config');
+    const outDir = args.out ? resolve(args.out) : resolve('dist');
 
-  try {
-    const { outFile, html, legalPages } = buildLanding({ configDir, outDir });
-    const relOut = relative(process.cwd(), outFile) || outFile;
-    console.log(`✅  ${relOut} создан (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
-    console.log(`✅  ${relative(process.cwd(), join(outDir, 'PHOTO-MANIFEST.md'))} создан`);
-    for (const pagePath of Object.values(legalPages || {})) {
-      console.log(`✅  ${relative(process.cwd(), pagePath)} создан`);
+    try {
+      const { outFile, html, legalPages } = await buildLanding({ configDir, outDir });
+      const relOut = relative(process.cwd(), outFile) || outFile;
+      console.log(`✅  ${relOut} создан (${Math.round(Buffer.byteLength(html) / 1024)} KB)`);
+      console.log(`✅  ${relative(process.cwd(), join(outDir, 'PHOTO-MANIFEST.md'))} создан`);
+      for (const pagePath of Object.values(legalPages || {})) {
+        console.log(`✅  ${relative(process.cwd(), pagePath)} создан`);
+      }
+      if (existsSync(join(outDir, 'sitemap.xml'))) {
+        console.log(`✅  ${relative(process.cwd(), join(outDir, 'sitemap.xml'))} создан`);
+      }
+    } catch (error) {
+      console.error('❌  Ошибка сборки:', error.message);
+      process.exit(1);
     }
-    if (existsSync(join(outDir, 'sitemap.xml'))) {
-      console.log(`✅  ${relative(process.cwd(), join(outDir, 'sitemap.xml'))} создан`);
-    }
-  } catch (error) {
-    console.error('❌  Ошибка сборки:', error.message);
-    process.exit(1);
-  }
+  })();
 }
 
 export function metrikaScript(counterId) {

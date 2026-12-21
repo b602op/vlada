@@ -95,13 +95,13 @@ function cleanup(...dirs) {
   }
 }
 
-test('CRM endpoint с HTTPS передаётся в клиентский код без искажений', (t) => {
+test('CRM endpoint с HTTPS передаётся в клиентский код без искажений', async (t) => {
   const endpoint = 'https://api.example.com/v1/leads';
   const configDir = createConfigDir({ endpoint });
   const outDir = createOutDir();
   t.after(() => cleanup(configDir, outDir));
 
-  const { outFile } = buildLanding({ configDir, outDir });
+  const { outFile } = await buildLanding({ configDir, outDir });
   const html = readFileSync(outFile, 'utf-8');
 
   assert.ok(html.includes('window.__CRM_CONFIG__'), 'конфиг CRM должен попасть в HTML');
@@ -110,19 +110,19 @@ test('CRM endpoint с HTTPS передаётся в клиентский код 
     'HTTPS-endpoint должен остаться нетронутым (без обрезки по //)'
   );
   assert.ok(
-    html.includes('{"endpoint":"https://api.example.com/v1/leads"}'),
+    html.includes('endpoint:"https://api.example.com/v1/leads"'),
     'endpoint должен быть корректным JSON-литералом'
   );
-  assert.ok(html.includes('id="agent-form"'), 'форма заявки должна быть отрисована');
+  assert.ok(html.includes('id="home-lead-form"'), 'форма заявки должна быть отрисована');
 });
 
-test('CRM endpoint с HTTP передаётся в клиентский код без искажений', (t) => {
+test('CRM endpoint с HTTP передаётся в клиентский код без искажений', async (t) => {
   const endpoint = 'http://localhost:8080/api/leads';
   const configDir = createConfigDir({ endpoint });
   const outDir = createOutDir();
   t.after(() => cleanup(configDir, outDir));
 
-  const { outFile } = buildLanding({ configDir, outDir });
+  const { outFile } = await buildLanding({ configDir, outDir });
   const html = readFileSync(outFile, 'utf-8');
 
   assert.ok(html.includes('window.__CRM_CONFIG__'), 'конфиг CRM должен попасть в HTML');
@@ -131,18 +131,18 @@ test('CRM endpoint с HTTP передаётся в клиентский код �
     'HTTP-endpoint должен остаться нетронутым'
   );
   assert.ok(
-    html.includes('{"endpoint":"http://localhost:8080/api/leads"}'),
+    html.includes('endpoint:"http://localhost:8080/api/leads"'),
     'endpoint должен быть корректным JSON-литералом'
   );
 });
 
-test('сборка с альтернативным каталогом конфигурации', (t) => {
+test('сборка с альтернативным каталогом конфигурации', async (t) => {
   const title = 'Дом у озера 777';
   const configDir = createConfigDir({ title });
   const outDir = createOutDir();
   t.after(() => cleanup(configDir, outDir));
 
-  const { outFile } = buildLanding({ configDir, outDir });
+  const { outFile } = await buildLanding({ configDir, outDir });
   const html = readFileSync(outFile, 'utf-8');
 
   assert.ok(html.includes(`<title>${title} — тест</title>`), 'title должен браться из указанного каталога');
@@ -150,14 +150,14 @@ test('сборка с альтернативным каталогом конфи
   assert.ok(!html.includes('Сказка Град'), 'данные из config/ не должны подмешиваться');
 });
 
-test('отсутствие обязательного JS-файла приводит к ошибке сборки', (t) => {
+test('отсутствие обязательного JS-файла приводит к ошибке сборки', async (t) => {
   const configDir = createConfigDir();
   const outDir = createOutDir();
   t.after(() => cleanup(configDir, outDir));
 
   const missing = 'src/scripts/__missing__.js';
 
-  assert.throws(
+  await assert.rejects(
     () => buildLanding({
       configDir,
       outDir,
@@ -171,14 +171,14 @@ test('отсутствие обязательного JS-файла привод
   );
 });
 
-test('отсутствие обязательного CSS-файла приводит к ошибке сборки', (t) => {
+test('отсутствие обязательного CSS-файла приводит к ошибке сборки', async (t) => {
   const configDir = createConfigDir();
   const outDir = createOutDir();
   t.after(() => cleanup(configDir, outDir));
 
   const missing = 'src/styles/sections/__missing__.css';
 
-  assert.throws(
+  await assert.rejects(
     () => buildLanding({
       configDir,
       outDir,
