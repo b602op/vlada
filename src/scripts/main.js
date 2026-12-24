@@ -252,6 +252,35 @@
     });
   }
 
+  // ===== ТОСТЫ: ненавязчивые всплывающие уведомления =====
+
+  function showToast(message) {
+    var container = document.querySelector('.toast-container');
+    if (!container) {
+      container = document.createElement('div');
+      container.className = 'toast-container';
+      container.setAttribute('aria-live', 'polite');
+      document.body.appendChild(container);
+    }
+
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    // Плавное появление, затем автоскрытие
+    requestAnimationFrame(function () {
+      toast.classList.add('toast--visible');
+    });
+
+    setTimeout(function () {
+      toast.classList.remove('toast--visible');
+      toast.addEventListener('transitionend', function () {
+        toast.remove();
+      });
+    }, 2500);
+  }
+
   // Копирование телефона в буфер при клике (только на десктопе)
   var phoneLink = document.querySelector('.hero-phone[data-copy-phone]');
   if (phoneLink) {
@@ -264,12 +293,7 @@
 
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(phone).then(function () {
-          // Показываем уведомление о копировании
-          var originalText = phoneLink.textContent;
-          phoneLink.textContent = 'Скопировано!';
-          setTimeout(function () {
-            phoneLink.textContent = originalText;
-          }, 2000);
+          showToast('Телефон скопирован!');
         }).catch(function (err) {
           console.error('Clipboard error:', err);
           // Fallback: открываем звонок
@@ -281,6 +305,14 @@
       }
     });
   }
+
+  // Уведомление при выборе мессенджера в форме заявки (мобильные круглые кнопки)
+  document.querySelectorAll('.contact-chip input[type="checkbox"]').forEach(function (chip) {
+    chip.addEventListener('change', function () {
+      var name = this.getAttribute('aria-label') || 'Способ связи';
+      showToast(this.checked ? name + ' — выбран' : name + ' — снят');
+    });
+  });
 
   // Показ/скрытие header при скролле
   if (header) {

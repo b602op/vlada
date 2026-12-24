@@ -505,6 +505,7 @@
     margin-bottom: 28px;
     font-size: 44px;
     letter-spacing: -0.028em;
+    font-size: clamp(32px, 8vw, 44px);
   }
 
   .home-hero__badge {

@@ -8,6 +8,11 @@
   padding: 0;
 }
 
+/* Защита от горизонтального скролла на мобильных */
+html {
+  overflow-x: hidden;
+}
+
 /* ===== ГЛОБАЛЬНЫЕ ПЕРЕМЕННЫЕ ОФОРМЛЕНИЯ ===== */
 :root {
   /* Фон-запасной до загрузки скрипта */
@@ -210,6 +215,7 @@ button {
 
 .hero-phone {
   color: var(--on-glass);
+  white-space: nowrap; /* номер всегда на одной строке */
 }
 
 /* ===== SECTION SPACING ===== */
@@ -516,6 +522,53 @@ section {
 
 .mobile-cta-btn {
   width: 100%;
+}
+
+/* ===== TOASTS (ненавязчивые уведомления) ===== */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  max-width: calc(100vw - 32px);
+}
+
+.toast {
+  padding: 10px 20px;
+  border: 1px solid var(--glass-border);
+  border-radius: 999px;
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  color: var(--on-glass);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+.toast--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 768px) {
+  .toast-container {
+    bottom: 88px; /* выше мобильной CTA-панели */
+  }
+
+  .container {
+    padding: 0 16px;
+  }
 }
 
 /* ===== RESPONSIVE ===== */

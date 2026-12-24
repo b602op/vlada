@@ -25,4 +25,10 @@
 
 .location-map iframe {
   display: block;
+  /* width="100%" в атрибуте iframe игнорируется в мобильных браузерах:
+     задаём ширину через CSS, чтобы карта занимала всю колонку */
+  width: 100% !important;
+  max-width: 100%;
+  border: 0;
+  border-radius: 12px;
 }

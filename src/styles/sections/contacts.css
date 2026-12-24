@@ -253,3 +253,71 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===== МОБИЛЬНАЯ ВЕРСИЯ ФОРМЫ ЗАЯВКИ ===== */
+
+/* Планшет и телефон: колонки в столбик, без боковой границы */
+@media (max-width: 768px) {
+  .home-contacts__panel {
+    padding: 24px 16px;
+  }
+
+  .home-lead-form-row {
+    flex-direction: column;
+    gap: 22px;
+  }
+
+  .home-lead-form-column.column2 {
+    border-left: 0;
+    padding-left: 0;
+  }
+}
+
+/* Телефон: чипы мессенджеров — только компактные круглые кнопки без текста.
+   Выбранный — акцентная заливка + белая галочка поверх иконки. */
+@media (max-width: 600px) {
+  .contact-method__hint {
+    display: none;
+  }
+
+  .contact-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .contact-chip__body {
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+  }
+
+  .contact-chip__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Галочка выбранного чипа — бейдж в углу, чтобы не перекрывать иконку */
+  .contact-chip input:checked + .contact-chip__body::after {
+    top: -4px;
+    right: -4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: rgb(var(--accent-rgb));
+    color: #fff;
+    font-size: 11px;
+    line-height: 1;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  }
+}
