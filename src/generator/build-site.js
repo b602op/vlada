@@ -20,6 +20,8 @@ import { renderHomeContacts } from '../sections/contacts.js'
 
 import { renderHomeHero } from '../sections/home-hero.js'
 
+import { buildBlog } from './build-blog.js';
+
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -82,6 +84,7 @@ async function buildHome({ site, baseUrl, objects, root, outDir }) {
   const navLinks = [
     '<li><a href="#about">Об агентстве</a></li>',
     '<li><a href="#objects">Объекты</a></li>',
+    '<li><a href="/blog/">Блог</a></li>',
     '<li><a href="#agent">Контакты</a></li>',
   ].join('\n');
 
@@ -99,6 +102,7 @@ async function buildHome({ site, baseUrl, objects, root, outDir }) {
   <ul class="mobile-menu__list" role="list">
     <li><a href="#about">Об агентстве</a></li>
     <li><a href="#objects">Объекты</a></li>
+    <li><a href="/blog/">Блог</a></li>
     <li><a href="#agent">Контакты</a></li>
   </ul>
 </div>`;
@@ -230,19 +234,33 @@ export async function buildSite(options = {}) {
   // 2. Главная агентства
   const homeFile = await buildHome({ site, baseUrl, objects, root, outDir });
 
-  // 3. sitemap.xml и robots.txt
+  // 3. Блог (лента + статьи). Ошибки блога не должны ломать основную сборку,
+  // но о них сообщаем явно.
+  let blogResult = { files: [], sitemapEntries: [], posts: [] };
+  try {
+    blogResult = await buildBlog({ site, baseUrl, root, outDir });
+  } catch (error) {
+    console.warn(`⚠️   Блог пропущен из-за ошибки: ${error.message}`);
+  }
+
+  // 4. sitemap.xml и robots.txt
   const today = new Date().toISOString().split('T')[0];
   const urls = [
     { loc: `${baseUrl}/`, priority: '1.0' },
     ...objects.map((o) => ({ loc: `${baseUrl}${o.path}`, priority: '0.8' })),
+    ...blogResult.sitemapEntries.map((entry) => ({
+      loc: entry.loc,
+      priority: entry.priority,
+      lastmod: entry.lastmod,
+    })),
   ];
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
-    urls.map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <lastmod>${today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n') +
+    urls.map((u) => `  <url>\n    <loc>${escapeHtml(u.loc)}</loc>\n    <lastmod>${u.lastmod || today}</lastmod>\n    <priority>${u.priority}</priority>\n  </url>`).join('\n') +
     `\n</urlset>\n`;
   writeSafe(join(outDir, 'sitemap.xml'), sitemap);
   writeSafe(join(outDir, 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${baseUrl}/sitemap.xml\n`);
 
-  return { homeFile, objects };
+  return { homeFile, objects, blog: blogResult };
 }
 
 // ===== CLI =====
@@ -251,9 +269,10 @@ const isMain = process.argv[1] && resolve(process.argv[1]) === __filename;
 if (isMain) {
   (async () => {
     try {
-      const { homeFile, objects } = await buildSite();
+      const { homeFile, objects, blog } = await buildSite();
       console.log(`✅  Главная: ${homeFile}`);
       for (const o of objects) console.log(`✅  Объект: ${o.path}`);
+      for (const file of blog?.files || []) console.log(`✅  Блог: ${file}`);
     } catch (error) {
       console.error('❌  Ошибка сборки:', error.message);
       process.exit(1);
